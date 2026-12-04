@@ -81,3 +81,24 @@ test('tree, toys and snowman artwork leave the front lettering clear and retain 
   }
   assert.equal(signatures.size,3);
 });
+
+test('all five Toybox Express wheel rims meet the same straight rail in the exported SVG',()=>{
+  const card=createCard({design:'toys',border:false,greeting:'',subtitle:''});
+  function strokes(colour){
+    return Array.from(renderSVG(card,colour).matchAll(/<path d="([^"]+)"/g),
+      ([,d])=>d.slice(1).split('L').map(pair=>pair.split(' ').map(Number)));
+  }
+  const rims=strokes(PALETTES.classic.colours[3]).filter(path=>{
+    const ys=path.map(p=>p[1]);
+    return Math.min(...ys)>65 && Math.max(...ys)-Math.min(...ys)>6 &&
+      path[0][0]===path.at(-1)[0] && path[0][1]===path.at(-1)[1];
+  });
+  assert.equal(rims.length,5);
+  const contacts=rims.map(path=>path.reduce((low,p)=>p[1]>low[1]?p:low));
+  const railY=contacts[0][1];
+  assert.ok(contacts.every(p=>p[1]===railY),'wheel contact heights: '+contacts.map(p=>p[1]).join(', '));
+  const tracks=strokes(PALETTES.classic.colours[1]).filter(path=>path.every(p=>p[1]===railY));
+  for(const [x] of contacts) assert.ok(tracks.some(path=>{
+    const xs=path.map(p=>p[0]);return Math.min(...xs)<=x && Math.max(...xs)>=x;
+  }),'rail meets wheel at '+x);
+});

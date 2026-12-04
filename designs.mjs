@@ -231,13 +231,15 @@ function christmasTree(draw){
   present(draw,115,86.5,10.4,8,BLUE,GOLD,'dots');
   for(const [x,y,r] of [[42,41,2.3],[56,28,1.3],[102,34,2.2],[113,53,1.65],[36,59,1.3]]) sparkle(draw,x,y,r);
 }
-function wheel(draw,x,y,r,spokes=false){
+function wheel(draw,x,railY,r,spokes=false){
+  const y=railY-r;
   draw(BLUE,ring(x,y,r));
   draw(GOLD,ring(x,y,r*.67));
   draw(RED,ring(x,y,r*.24));
   if(spokes) for(let i=0;i<8;i++) draw(GOLD,[polar(x,y,r*.28,i*TAU/8),polar(x,y,r*.63,i*TAU/8)]);
 }
 function toyTrain(draw){
+  const railY=84.5;
   // Little wooden locomotive, facing left.
   outline(draw,GREEN,[53,39.3],[53,36.7,55.4,36.2],[70.3,36.2],[73,36.2,73.2,39.3],[53,39.3]);
   draw(RED,[[55,39.3],[55,67],[71.3,67],[71.3,39.3]]);
@@ -252,14 +254,20 @@ function toyTrain(draw){
   draw(GREEN,[[28.5,67.3],[73.8,67.3],[73.8,70.3],[28.5,70.3],[28.5,67.3]]);
   draw(RED,[[28.8,70.8],[20.4,77.4],[28.6,77.4],[31.8,70.8]]);
   draw(RED,[[25,76.1],[28.3,72.4]]);
-  wheel(draw,36.4,76.3,5.6); wheel(draw,49.4,76.3,5.6); wheel(draw,64.9,77.6,7.1,true);
+  for(const x of [36.4,49.4]){
+    const radius=5.6, halfBracket=1.35;
+    const shoulderY=railY-radius-Math.sqrt(radius**2-halfBracket**2);
+    for(const offset of [-halfBracket,halfBracket]) draw(GREEN,[[x+offset,70.3],[x+offset,shoulderY]]);
+    wheel(draw,x,railY,radius);
+  }
+  wheel(draw,64.9,railY,7.1,true);
   draw(GOLD,[[73.4,72.3],[77.3,72.3],[79.1,74.4],[83,74.4]]);
   // Carriage and alphabet block. The bear's paws rest on its top rail.
   outline(draw,BLUE,[83.2,65.5],[126.3,65.5],[125.1,77.2],[85.4,77.2],[83.2,65.5]);
   draw(GREEN,[[84.3,69.1],[125.6,69.1]]);
   for(const x of [87.5,121.1]) draw(GOLD,ring(x,72.8,.75));
   for(const x of [95.3,104.7,114.1]) star(draw,x,73,2.15,RED);
-  wheel(draw,91.7,81,3.65); wheel(draw,117.7,81,3.65);
+  for(const x of [91.7,117.7]) wheel(draw,x,railY,3.65);
   draw(RED,[[84.8,64.9],[83.5,55.9],[92.2,54.5],[93.6,64.9]]);
   draw(GOLD,[[86.3,62.8],[87.3,58.1],[89.9,62.3]]);draw(GOLD,[[86.9,61],[89,60.6]]);
   // Bear's face, inset ears and embroidered muzzle.
@@ -288,8 +296,7 @@ function toyTrain(draw){
   outline(draw,BLUE,[39.4,36.7],[35.8,32.3,40.6,31.6],[42.6,31.3,43.1,29.8]);
   outline(draw,BLUE,[43.4,27.2],[39.7,27.8,39.8,24.5],[40,21.5,43.7,21.8],[46.1,17.7,49.4,20.1],[52.3,18.7,54.7,20.8],[57.6,24.2,53,25.6],[51.6,28.7,47.5,26.7],[46.8,29,43.4,27.2]);
   for(const [x,y,r] of [[27,29,2.4],[64,24,1.6],[84,32,2.6],[119,25,1.75],[129,44,1.5]]) sparkle(draw,x,y,r);
-  outline(draw,GREEN,[23,87.1],[48,86.4,71.4,87.1]);
-  outline(draw,GREEN,[80.5,87.2],[105.2,86.5,129,87.1]);
+  draw(GREEN,[[23,railY],[129,railY]]);
 }
 function snowman(draw){
   // A gently tapered crown and curved brim, cocked towards the robin.
