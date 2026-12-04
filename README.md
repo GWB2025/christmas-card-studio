@@ -40,6 +40,8 @@ Export the front and inside as separate panel-sized SVGs. With the card open and
 
 ## Outside back
 
-Choose **Card back** to edit “This card was made with the help of Grandad.” Under **Text position**, choose **Top**, **Middle** or **Bottom**. Bottom is the default. Each line is centred and drawn with the Detail pen. Text wraps automatically, and you can insert a line break with Return. Top and bottom placements leave 12 mm between the edge and the nearest pen stroke centreline.
+Choose **Card back** and enter a **Top message**, **Middle message** and **Bottom message** in any combination. Each message is centred and drawn with the Detail pen in your chosen back font. Return starts a new line. Messages wrap and scale to keep them apart, with a 12 mm margin at the top and bottom.
+
+**Include Grandad’s Christmas licence** adds editable small print below the bottom message. **Restore standard wording** brings back the mince-pie clause. New cards start with the licence enabled. When you open a card saved with the earlier single-message editor, its text stays in its original position and you can tick the licence to add it.
 
 Choose **Export SVG → Card back · all pens**. Turn the folded card over from left to right and place it back on the carrier with the outside back facing up, the fold on the right and its top-left corner at the drawing origin. Use **Keep original size and position**.

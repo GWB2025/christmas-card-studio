@@ -1,5 +1,5 @@
-import {createCard, DEFAULTS, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=12';
-import {createBack, createInside, SUGGESTIONS} from './inside.mjs?v=10';
+import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=13';
+import {createBack, createInside, SUGGESTIONS} from './inside.mjs?v=13';
 import {PRINTS} from './prints.mjs';
 import {setupFontPicker} from './font-picker.mjs?v=7';
 
@@ -70,7 +70,7 @@ function update(){
     card=draw(state);
     fontError='A selected font could not draw this text. Choose another font to export.';
   }
-  const title={front:DESIGNS[state.design].name,'inside-left':kind==='import' && leftName?leftName:LEFT_DESIGNS[kind],inside:'Inside message',back:'Back message'}[panel];
+  const title={front:DESIGNS[state.design].name,'inside-left':kind==='import' && leftName?leftName:LEFT_DESIGNS[kind],inside:'Inside message',back:'Card back lettering'}[panel];
   for(const id of Object.keys(panelNames)){
     byId(id+'-controls').hidden=id!==panel;
     byId('show-'+id).setAttribute('aria-pressed',String(id===panel));
@@ -96,12 +96,16 @@ function update(){
     front:title+' card. '+state.greeting+' '+state.subtitle,
     'inside-left':'Inside left. '+title+(kind==='drawing' && leftName?'. '+leftName:''),
     inside:'Inside right. '+[state.recipient,state.insideGreeting,state.personalNote].filter(Boolean).join(' ')+printLabel,
-    back:'Card back. Message at the '+state.backPosition+'. '+state.backMessage
+    back:['Card back.',state.backTop,state.backMiddle,state.backBottom,state.backLicenceEnabled?state.backLicence:''].filter(Boolean).join(' ')
   };
   byId('art').setAttribute('aria-label',description[panel]);
   byId('active-title').textContent=title;
   byId('panel-caption').textContent=panelNames[panel];
   byId('open-export').disabled=!card.layers.length||Boolean(card.fontNeeded);
+  if(panel==='back'){
+    byId('back-licence-fields').hidden=!state.backLicenceEnabled;
+    byId('restore-licence').disabled=state.backLicence===GRANDAD_LICENCE;
+  }
   if(inside){
     byId('recipient-example').hidden=Boolean(state.recipient.trim());
     for(const button of byId('print-choices').children) button.setAttribute('aria-pressed',String(button.value===state.inkPrint));
@@ -116,7 +120,7 @@ function update(){
   const messages=[];
   if(card.fontNeeded) messages.push(fontError||'A selected font is unavailable. Import it again or choose another font to export.');
   else if(left && !card.layers.length && kind==='drawing') messages.push('Import a child’s drawing as an SVG to add the keepsake.');
-  else if(!card.layers.length && !left) messages.push(inside?'Add a recipient, greeting, note or sign-off icon to export this panel.':'Enter a back message to export this panel.');
+  else if(!card.layers.length && !left) messages.push(inside?'Add a recipient, greeting, note or sign-off icon to export this panel.':'Enter a back message or include Grandad’s licence to export this panel.');
   if(card.missing.length) messages.push('Characters unavailable in this font: '+card.missing.join(' '));
   if(card.scale<.98) messages.push('Lettering reduced to '+Math.round(card.scale*100)+'% to fit the panel.');
   const warning=byId(panel==='front'?'text-note':panel+'-note');
@@ -218,7 +222,7 @@ byId('recipient-example').addEventListener('click',()=>{
   state.recipient=input.value;
   update();input.focus();
 });
-for(const id of ['greeting','subtitle','cardWidth','cardHeight','width','recipient','insideGreeting','personalNote','noteSize','leftScale','leftDesign','ticketPassengers','ticketInspector','routeStart','routeMiddle','routeEnd','drawingCaption','backMessage','backPosition']){
+for(const id of ['greeting','subtitle','cardWidth','cardHeight','width','recipient','insideGreeting','personalNote','noteSize','leftScale','leftDesign','ticketPassengers','ticketInspector','routeStart','routeMiddle','routeEnd','drawingCaption','backTop','backMiddle','backBottom','backLicence']){
   const input=byId(id);
   input.value=state[id];
   if(input.type==='number') input.required=true;
@@ -230,6 +234,15 @@ for(const id of ['greeting','subtitle','cardWidth','cardHeight','width','recipie
   });
 }
 byId('suggestion').value=SUGGESTIONS.some(s=>s.message===state.insideGreeting)?state.insideGreeting:'';
+byId('backLicenceEnabled').checked=state.backLicenceEnabled;
+byId('backLicenceEnabled').addEventListener('change',event=>{
+  state.backLicenceEnabled=event.target.checked;update();
+});
+byId('restore-licence').addEventListener('click',()=>{
+  state.backLicence=GRANDAD_LICENCE;
+  byId('backLicence').value=GRANDAD_LICENCE;
+  update();announce('Standard licence wording restored.');
+});
 byId('border').checked=state.border;
 byId('border').addEventListener('change',event=>{state.border=event.target.checked;update();});
 byId('guides').addEventListener('click',()=>{

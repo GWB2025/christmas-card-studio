@@ -10,16 +10,55 @@ function bounds(card){
 }
 function near(actual,expected){assert.ok(Math.abs(actual-expected)<1e-7,actual+' versus '+expected);}
 
-test('an existing draft receives an editable bottom credit',()=>{
-  const draft=sanitise({greeting:'Happy Christmas',personalNote:'Love, Sam'});
-  assert.equal(draft.backMessage,'This card was made with the help of Grandad.');
-  assert.equal(draft.backPosition,'bottom');
-  assert.equal(sanitise({backPosition:'elsewhere'}).backPosition,'bottom');
-  const edited={...draft,backMessage:'Made by Sam',backPosition:'top'};
-  assert.deepEqual(createCard(edited),createCard(draft));
-  assert.deepEqual(createInside(edited),createInside(draft));
-  assert.equal(sanitise(JSON.parse(JSON.stringify(edited))).backMessage,'Made by Sam');
-  assert.equal(sanitise(JSON.parse(JSON.stringify(edited))).backPosition,'top');
+test('older back messages migrate once to their chosen position, including an empty draft',()=>{
+  for(const [old,pos] of [['top','backTop'],['middle','backMiddle'],['bottom','backBottom'],['elsewhere','backBottom']]){
+    const draft=sanitise({backMessage:'Made by Sam',backPosition:old,personalNote:'Love, Sam'});
+    assert.equal(draft[pos],'Made by Sam');
+    assert.equal(draft.backLicenceEnabled,false);
+    assert.deepEqual(sanitise(JSON.parse(JSON.stringify(draft))),draft);
+    const edited={...draft,[pos]:'',backTop:'Happy Christmas'};
+    assert.deepEqual(createCard(edited),createCard(draft));
+    assert.deepEqual(createInside(edited),createInside(draft));
+  }
+  assert.deepEqual(createBack({backPosition:'bottom',backMessage:''}).layers,[]);
+});
+
+test('new cards have the editable Grandad licence below any bottom message',()=>{
+  const s=sanitise({});
+  assert.equal(s.backLicenceEnabled,true);
+  assert.match(s.backLicence,/Grandad/);assert.match(s.backLicence,/mince pie/);
+  const fresh=createBack(s);
+  near(bounds(fresh).bottom,134);
+  assert.ok(fresh.layers[0].paths.length>10);
+  const bottomOnly=createBack({...s,backBottom:'Made with Grandad',backLicenceEnabled:false});
+  const both=createBack({...s,backBottom:'Made with Grandad'});
+  const paths=both.layers[0].paths,divider=bottomOnly.layers[0].paths.length;
+  near(Math.max(...paths.slice(divider).flat().map(p=>p[1])),134);
+  assert.ok(Math.min(...paths.slice(divider).flat().map(p=>p[1]))-Math.max(...paths.slice(0,divider).flat().map(p=>p[1]))>=3);
+  const noLicence={...s,backTop:'Top',backLicenceEnabled:false};
+  assert.deepEqual(createBack(noLicence),createBack({...noLicence,backLicence:'Different'}));
+  assert.notDeepEqual(fresh.layers,createBack({...s,backLicence:'One biscuit please!'}).layers);
+});
+
+test('three independently editable blocks stay centred, separated and within stock at any length',()=>{
+  for(const [cardWidth,cardHeight] of [[148,146],[170,100],[100,170]]){
+    for(const msg of ['Joy','Christmas greetings to our family. '.repeat(12)]){
+      const s={cardWidth,cardHeight,backLicenceEnabled:false};
+      const keys=['backTop','backMiddle','backBottom'];
+      const c=createBack({...s,backTop:msg,backMiddle:msg,backBottom:msg});
+      assert.equal(c.layers.length,1);
+      const counts=keys.map(key=>createBack({...s,[key]:msg}).layers[0].paths.length);
+      let n=0;
+      const boxes=counts.map(count=>{
+        const paths=c.layers[0].paths.slice(n,n+count);n+=count;
+        return bounds({layers:[{paths}]});
+      });
+      near(boxes[0].top,12);near((boxes[1].bottom+boxes[1].top)/2,cardHeight/2);
+      near(boxes[2].bottom,cardHeight-12);
+      assert.ok(boxes[1].top-boxes[0].bottom>=3.99 && boxes[2].top-boxes[1].bottom>=3.99);
+      for(const b of boxes) assert.ok(b.left>=11.9999 && b.right<=cardWidth-11.9999);
+    }
+  }
 });
 
 test('the same strokes move as a block between top, middle and bottom',()=>{

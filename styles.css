@@ -42,3 +42,5 @@ dialog{border:1px solid #8b9c89;border-radius:8px;padding:0;width:min(435px,calc
 #art-filename:empty,#art-status:empty{display:none}
 #art-size-control input{width:100%;accent-color:var(--forest)}
 #left-scale-label{margin-inline-start:.4em}
+
+#back-controls label.check{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer}

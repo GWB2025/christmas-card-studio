@@ -12,10 +12,16 @@ export const LEFT_DESIGNS = {
   import:'Imported SVG', ticket:'Christmas train ticket', route:'Christmas route map',
   parcel:'Unwrapping parcel', drawing:'Child’s drawing keepsake'
 };
+export const GRANDAD_LICENCE=[
+  'Grandad’s Christmas Licence',
+  'This artwork is copyright Grandad.',
+  'To copy, scan or save it digitally, ask Grandad first.',
+  'A mince pie may speed up your application.'
+].join('\n');
 export const DEFAULTS = {design:'baubles', leftDesign:'import', leftScale:100,
   ticketPassengers:'Mummy & Daddy', ticketInspector:'Archie', leftFont:'handwriting', drawingCaption:'Christmas 2026',
   routeStart:'Archie’s Workshop', routeMiddle:'Christmas Tree Halt', routeEnd:'Mummy & Daddy’s', cardWidth:148, cardHeight:146, width:0.45, border:true, style:'script', greeting:'Merry Christmas', subtitle:'AND A HAPPY NEW YEAR', colours:PALETTES.classic.colours, insideGreeting:'Wishing you a merry Christmas\nand a happy New Year.', personalNote:'', inkPrint:'none', noteFont:'script', noteSize:5, fontId:'', fontName:'',
-  backMessage:'This card was made with the help of Grandad.', backPosition:'bottom',
+  backTop:'',backMiddle:'',backBottom:'',backLicenceEnabled:true,backLicence:GRANDAD_LICENCE,
   recipient:'',recipientFont:'handwriting',subtitleFont:'sans',insideGreetingFont:'sans',backFont:'sans'};
 export const ROLE_NAMES=['Trim','Foliage','Accent','Detail'];
 const numeric=(v,min,max,fallback)=>Number.isFinite(v) && v>=min && v<=max ? v : fallback;
@@ -25,6 +31,13 @@ export function sanitise(input={}) {
   const oldSide=data.size===152.4?null:numeric(data.size,100,170,null);
   const text=(key,limit)=>typeof data[key]==='string' ? Array.from(data[key]).slice(0,limit).join('') : DEFAULTS[key];
   const font=(value,fallback)=>typeof value==='string' && (value==='script'||value==='sans'||/^[a-f0-9]{64}$/.test(value))?value:fallback;
+  const back={backTop:text('backTop',500),backMiddle:text('backMiddle',500),backBottom:text('backBottom',500)};
+  const legacyBack=!Object.keys(back).some(key=>Object.hasOwn(data,key)) &&
+    (Object.hasOwn(data,'backMessage') || Object.hasOwn(data,'backPosition'));
+  if(legacyBack){
+    const key=data.backPosition==='top'?'backTop':data.backPosition==='middle'?'backMiddle':'backBottom';
+    back[key]=typeof data.backMessage==='string'?text('backMessage',500):'This card was made with the help of Grandad.';
+  }
   return {
     design:Object.hasOwn(DESIGNS,data.design)?data.design:DEFAULTS.design,
     leftDesign:Object.hasOwn(LEFT_DESIGNS,data.leftDesign)?data.leftDesign:DEFAULTS.leftDesign,
@@ -39,8 +52,8 @@ export function sanitise(input={}) {
     subtitleFont:font(data.subtitleFont,'sans'),insideGreetingFont:font(data.insideGreetingFont,'sans'),backFont:font(data.backFont,'sans'),
     recipient:text('recipient',120),recipientFont:font(data.recipientFont,'handwriting'),
     insideGreeting:text('insideGreeting',240), personalNote:text('personalNote',500),
-    backMessage:text('backMessage',500),
-    backPosition:['top','middle','bottom'].includes(data.backPosition)?data.backPosition:DEFAULTS.backPosition,
+    ...back,backLicence:text('backLicence',500),
+    backLicenceEnabled:typeof data.backLicenceEnabled==='boolean'?data.backLicenceEnabled:!legacyBack,
     inkPrint:typeof data.inkPrint==='string' && Object.hasOwn(PRINTS,data.inkPrint)?data.inkPrint:DEFAULTS.inkPrint,
     noteFont:data.noteFont==='custom'?font(data.fontId,'custom'):font(data.noteFont,'script'), noteSize:numeric(data.noteSize,3,9,DEFAULTS.noteSize),
     fontId:text('fontId',80), fontName:text('fontName',180),

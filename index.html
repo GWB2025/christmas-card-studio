@@ -7,9 +7,9 @@
   <meta name="description" content="Design a Christmas card for a pen plotter. Personalise the artwork and lettering, then export a true-size, colour-separated SVG.">
   <title>Christmas Card Studio · Winter Post</title>
   <link rel="icon" href="./stamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=10">
+  <link rel="stylesheet" href="./styles.css?v=13">
   <script src="./vendor/opentype.min.js" defer></script>
-  <script type="module" src="./app.mjs?v=12"></script>
+  <script type="module" src="./app.mjs?v=13"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -111,10 +111,17 @@
       </div>
       <div id="back-controls" hidden>
         <div class="block inside-fields">
-          <label>Back message<textarea id="backMessage" rows="3" maxlength="500" placeholder="Write a message for the back of the card"></textarea></label>
+          <h3 class="label">Card back lettering</h3>
+          <label>Top message<textarea id="backTop" rows="2" maxlength="500" placeholder="Add a message at the top"></textarea></label>
+          <label>Middle message<textarea id="backMiddle" rows="2" maxlength="500" placeholder="Add a message in the middle"></textarea></label>
+          <label>Bottom message<textarea id="backBottom" rows="2" maxlength="500" placeholder="Add a message at the bottom"></textarea></label>
+          <label class="check"><input id="backLicenceEnabled" type="checkbox" aria-controls="back-licence-fields">Include Grandad’s Christmas licence</label>
+          <div class="inside-fields" id="back-licence-fields" hidden>
+            <label>Licence wording<textarea id="backLicence" rows="5" maxlength="500"></textarea></label>
+            <button type="button" class="soft" id="restore-licence">Restore standard wording</button>
+            <small>The licence appears in small print below the bottom message.</small>
+          </div>
           <label>Back font<select id="backFont" data-font><option value="sans">Simple print</option><option value="script">Studio script</option></select></label>
-          <label>Text position<select id="backPosition"><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select></label>
-          <small>The message uses the Detail pen. Press Return to start a new line.</small>
           <p class="warning" id="back-note" role="status" hidden></p>
         </div>
       </div>
@@ -154,7 +161,7 @@
   <h3>Position the card</h3><p>Fold the blank with the front facing up and the fold on the left. Secure it square to the carrier and align its top-left corner with the drawing origin. Check the raised pen clears both layers of the 300 gsm stock.</p>
   <h3>Plot the inside left panel</h3><p>Choose a design in <b>Inside left</b>. Personalise the train ticket or station names, choose the parcel, or import a drawing with an optional handwritten caption. Export this panel at actual size. Open the card inside-up with the fold to the right of the artwork. Align the outer top-left corner of the left panel with the drawing origin. Support the other half clear of the carriage.</p>
   <h3>Plot the inside right panel</h3><p>Choose <b>Inside right</b> to edit and export the greeting and handwritten note. Open the card with its inside facing up. Align the top of the crease with the drawing origin, with the writing panel to the right. Support the left panel clear of the carriage. If the open blank does not fit, plot a separate insert.</p>
-  <h3>Plot the outside back</h3><p>Choose <b>Card back</b>, set the text position and export its SVG. Turn the folded card over from left to right so the back faces up, the fold is on the right and the top edge stays at the top. Align the back’s top-left corner with the drawing origin.</p>
+  <h3>Plot the outside back</h3><p>Choose <b>Card back</b>, enter text in any of the three positions and export its SVG. Turn the folded card over from left to right so the back faces up, the fold is on the right and the top edge stays at the top. Align the back’s top-left corner with the drawing origin.</p>
   <h3>Set up SVG Plotter</h3><p>Export the chosen panel with <b>all pens</b>. In SVG Plotter choose a custom page matching the folded width and height, select <b>Keep original size and position</b> and leave rotation at 0°. Use the stroke colours for the pen passes.</p>
   <h3>Run a paper proof</h3><p>Try a piece of scrap paper cut to the folded dimensions first. Check the border and the registration of two colours. For separate SVGs, load each at the same settings and leave the card and origin in place when changing pens.</p>
 </div></dialog>

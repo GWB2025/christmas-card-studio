@@ -1,4 +1,4 @@
-import {sanitise, resolveFace, colourName} from './studio.mjs?v=10';
+import {sanitise, resolveFace, colourName} from './studio.mjs?v=13';
 import {PRINTS} from './prints.mjs';
 
 export const SUGGESTIONS=[
@@ -64,19 +64,52 @@ function layoutBlock(value,face,height,centred,maxWidth=120){
   return {paths:paths.map(p=>p.map(([x,y])=>[x,y-box.top])),missing,height:box.bottom-box.top,width};
 }
 export function createBack(input,faces=null){
-  const s=sanitise(input), inset=12;
+  const s=sanitise(input), inset=12, gap=4;
+  const height=s.cardHeight-2*inset, width=s.cardWidth-2*inset;
+  const licence=s.backLicenceEnabled?s.backLicence:'';
   const face=resolveFace(s.backFont,faces);
-  const block=face && layoutBlock(s.backMessage,face,3.6,true,s.cardWidth-2*inset);
-  const card={panel:'back',design:s.design,cardWidth:s.cardWidth,cardHeight:s.cardHeight,width:s.width,layers:[],scale:1,missing:[],fontNeeded:!face && Boolean(s.backMessage.trim())};
-  if(!block) return card;
-  card.missing=[...block.missing];
-  if(!block.paths.length) return card;
-  card.scale=Math.min(1,(s.cardHeight-2*inset)/Math.max(1,block.height));
-  const height=block.height*card.scale;
-  const top={top:inset,middle:(s.cardHeight-height)/2,bottom:s.cardHeight-inset-height}[s.backPosition];
-  const paths=block.paths.map(path=>path.map(([x,y])=>[s.cardWidth/2+x*card.scale,top+y*card.scale]));
+  const fontNeeded=!face && [s.backTop,s.backMiddle,s.backBottom,licence].some(text=>text.trim());
+  const card={panel:'back',design:s.design,cardWidth:s.cardWidth,cardHeight:s.cardHeight,width:s.width,layers:[],scale:1,missing:[],fontNeeded};
+  if(!face) return card;
+  const groups=[],missing=new Set();
+  for(const [anchor,text] of [[0,s.backTop],[.5,s.backMiddle],[1,s.backBottom]]){
+    const blocks=[layoutBlock(text,face,3.6,true,width)];
+    if(anchor===1 && licence.trim()) blocks.push(layoutBlock(licence,face,2.65,true,width));
+    const parts=[];
+    let used=0,scale=1;
+    for(const block of blocks){
+      if(!block) continue;
+      for(const ch of block.missing) missing.add(ch);
+      if(!block.paths.length) continue;
+      if(parts.length) used+=gap;
+      parts.push({block,offset:used});
+      used+=block.height;
+      scale=Math.min(scale,width/Math.max(1,block.width));
+    }
+    if(parts.length) groups.push({anchor,parts,height:used,scale:Math.min(scale,height/Math.max(1,used))});
+  }
+  // Shrink neighbouring blocks only when their ink would enter the 4 mm gap.
+  for(let i=1;i<groups.length;i++){
+    const a=groups[i-1],b=groups[i];
+    const space=(b.anchor-a.anchor)*height-gap;
+    const down=a.height*(1-a.anchor),up=b.height*b.anchor;
+    const left=down*a.scale,right=up*b.scale;
+    if(left+right>space){
+      if(down) a.scale=Math.min(a.scale,Math.max(space/2,space-right)/down);
+      if(up) b.scale=Math.min(b.scale,Math.max(space/2,space-left)/up);
+    }
+  }
+  const paths=[];
+  for(const group of groups){
+    const {anchor,scale}=group;
+    const y0=inset+(height-group.height*scale)*anchor;
+    for(const {block,offset} of group.parts) for(const path of block.paths)
+      paths.push(path.map(([x,y])=>[s.cardWidth/2+x*scale,y0+(offset+y)*scale]));
+    card.scale=Math.min(card.scale,scale);
+  }
+  card.missing=[...missing];
   const colour=s.colours[3];
-  card.layers.push({colour,name:colourName(colour),paths});
+  if(paths.length) card.layers.push({colour,name:colourName(colour),paths});
   return card;
 }
 export function createInside(input,faces=null){
