@@ -1,5 +1,5 @@
 import {createCard, DEFAULTS, DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=3';
-import {createInside, SUGGESTIONS} from './inside.mjs?v=3';
+import {createInside, SUGGESTIONS} from './inside.mjs?v=4';
 import {setupFontPicker} from './font-picker.mjs?v=3';
 
 const byId=id=>document.getElementById(id);

@@ -3,6 +3,7 @@ import {sanitise, strokeLine, colourName} from './studio.mjs?v=3';
 export const SUGGESTIONS=[
   {label:'Classic Christmas',message:'Wishing you a merry Christmas\nand a happy New Year.'},
   {label:'For family',message:'The best part of Christmas\nis sharing it with family.'},
+  {label:'From a child',message:'Happy Christmas!\nI put a big hug in this card.\nDid you feel it?'},
   {label:'For a friend',message:'Here’s to old friends, new stories\nand another year of both.'},
   {label:'Across the miles',message:'However many miles lie between us,\nyou’re close in our thoughts this Christmas.'},
   {label:'A quiet Christmas',message:'Thinking of you this Christmas\nand sending love for the days ahead.'},
