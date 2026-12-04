@@ -1,0 +1,75 @@
+import {fonts} from './fonts.mjs';
+import {DESIGNS, border} from './designs.mjs';
+export {DESIGNS};
+export const PALETTES = {
+  classic:{name:'Classic Christmas', names:['Antique gold','Fir green','Cranberry red','Midnight blue'], colours:['#ac8034','#205b43','#b4373d','#305a82']},
+  frost:{name:'Winter frost', names:['Pewter','Arctic teal','Periwinkle','Prussian blue'], colours:['#778897','#277c7b','#656ba2','#22476c']},
+  vintage:{name:'Vintage Noël', names:['Ochre','Olive','Mulberry','Walnut'], colours:['#aa783c','#59653d','#963855','#644936']}
+};
+export const DEFAULTS = {design:'baubles', size:152.4, width:0.45, border:true, style:'script', greeting:'Merry Christmas', subtitle:'AND A HAPPY NEW YEAR', colours:PALETTES.classic.colours};
+export const ROLE_NAMES=['Trim','Foliage','Accent','Detail'];
+const numeric=(v,min,max,fallback)=>Number.isFinite(v) && v>=min && v<=max ? v : fallback;
+export function sanitise(input={}) {
+  const data = input && typeof input==='object' ? input : {};
+  const text=(key,limit)=>typeof data[key]==='string' ? Array.from(data[key]).slice(0,limit).join('') : DEFAULTS[key];
+  return {
+    design:Object.hasOwn(DESIGNS,data.design)?data.design:DEFAULTS.design,
+    size:numeric(data.size,100,170,DEFAULTS.size), width:numeric(data.width,.2,1.2,DEFAULTS.width),
+    border:typeof data.border==='boolean'?data.border:DEFAULTS.border,
+    style:data.style==='sans'?'sans':'script', greeting:text('greeting',48),subtitle:text('subtitle',54),
+    colours:Array.isArray(data.colours)&&data.colours.length===4&&data.colours.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)) ? data.colours.map(c=>c.toLowerCase()) : [...DEFAULTS.colours]
+  };
+}
+const punct={'’':"'",'‘':"'",'“':'"','”':'"','–':'-','—':'-',' ':' '};
+const mapText=text=>Array.from(text,ch=>punct[ch]??ch);
+function parseGlyph(data) {
+  return data.split('M').filter(Boolean).map(part=>part.trim().split(/\s*L\s*/).map(pair=>pair.trim().split(/\s+/).map(Number))).filter(path=>path.length>1);
+}
+const glyphs=Object.fromEntries(Object.entries(fonts).map(([style,font])=>[style,Object.fromEntries(Object.entries(font).map(([c,[advance,d]])=>[c,{advance,paths:parseGlyph(d)}]))]));
+export function lettering(text,style,cx,baseline,height,maxWidth,spacing=0) {
+  const font=glyphs[style], paths=[];
+  let offset=0;
+  for(const c of mapText(text.trim())){
+    const glyph=font[c]??font['?'];
+    for(const path of glyph.paths) paths.push(path.map(([x,y])=>[x+offset,y]));
+    offset+=glyph.advance+spacing;
+  }
+  if(!paths.length) return [];
+  let left=Infinity,right=-Infinity;
+  for(const path of paths) for(const [x] of path){left=Math.min(left,x);right=Math.max(right,x);}
+  const scale=Math.min(height/662,maxWidth/Math.max(1,right-left));
+  return paths.map(path=>path.map(([x,y])=>[cx+(x-(left+right)/2)*scale,baseline-y*scale]));
+}
+export function colourName(colour) {
+  for(const palette of Object.values(PALETTES)){
+    const index=palette.colours.indexOf(colour);
+    if(index>=0) return palette.names[index];
+  }
+  return colour.toUpperCase();
+}
+export function createCard(input) {
+  const s=sanitise(input), buckets=new Map(), factor=s.size/150;
+  const add=(role,path)=>{
+    const colour=s.colours[role];
+    if(!buckets.has(colour)) buckets.set(colour,[]);
+    buckets.get(colour).push(path.map(([x,y])=>[x*factor,y*factor]));
+  };
+  DESIGNS[s.design].draw(add);
+  if(s.border) border(add);
+  for(const path of lettering(s.greeting,s.style,75,s.subtitle.trim()?119:123,12.5,121)) add(2,path);
+  for(const path of lettering(s.subtitle,'sans',75,s.greeting.trim()?132:120,3.3,119,135)) add(1,path);
+  const layers=[...new Set(s.colours)].filter(c=>buckets.has(c)).map(colour=>({colour,name:colourName(colour),paths:buckets.get(colour)}));
+  const missing=[...new Set([...mapText(s.greeting).filter(c=>!fonts[s.style][c]),...mapText(s.subtitle).filter(c=>!fonts.sans[c])])];
+  return {layers,missing,size:s.size,width:s.width,design:s.design};
+}
+const n=v=>String(Math.round(v*100)/100);
+const pathData=path=>path.map(([x,y],i)=>(i?'L':'M')+n(x)+' '+n(y)).join('');
+export function renderSVG(card, only=null) {
+  const layers=card.layers.map((layer,i)=>{
+    if(only && only!==layer.colour) return '';
+    const label=(i+1)+' '+layer.name;
+    const paths=layer.paths.map(path=>'    <path d="'+pathData(path)+'"/>').join('\n');
+    return '  <g id="pen-'+(i+1)+'" inkscape:groupmode="layer" inkscape:label="'+label+'" fill="none" stroke="'+layer.colour+'" stroke-width="'+n(card.width)+'" stroke-linecap="round" stroke-linejoin="round">\n'+paths+'\n  </g>';
+  }).filter(Boolean);
+  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="'+n(card.size)+'mm" height="'+n(card.size)+'mm" viewBox="0 0 '+n(card.size)+' '+n(card.size)+'">\n  <title>'+DESIGNS[card.design].name+'</title>\n'+layers.join('\n')+'\n</svg>\n';
+}

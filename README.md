@@ -1,2 +1,19 @@
-# christmas-card-studio
-Design multicolour Christmas cards for a pen plotter and export true-size layered SVG artwork.
+# Christmas Card Studio
+
+[Open the Winter Post workbench](https://gwb2025.github.io/christmas-card-studio/)
+
+Design a Christmas card front for a pen plotter. Choose Heirloom baubles, Woodland wreath, Alpine village or Nordic snowflake, edit two lines of stroke lettering and choose a pen for each of the four colour roles. Matching colours share a single pen pass.
+
+The card starts at 152.4 × 152.4 mm, the nominal folded size of a 6-inch square card. Measure the folded blank and adjust the side under **Card & pen settings**. The preview pen width represents the physical pen. The SVG contains only stroked paths with rounded joins. Each pen has a named Inkscape layer. Separate pass files have the same origin and page dimensions as the complete card. Preview guides do not export.
+
+## Plot with SVG Plotter
+
+1. Secure the blank front-up on the carrier, with the fold on the left. Align the top-left corner with the drawing origin. Check pen lift with the stock in place.
+2. Choose **Export SVG → Complete card**. Load the file in SVG Plotter, select a custom square page matching the blank and choose **Keep original size and position**, with zero rotation.
+3. Use the stroke colours for pen changes. For manual runs, download the individual pen passes. Keep the card, placement and origin fixed through the last pass. Proof on scrap first.
+
+The browser remembers the last card on this device. The static site uses no account, remote fonts or build step. All artwork is generated locally. The two Hershey lettering alphabets are credited in [FONT-NOTICE.txt](FONT-NOTICE.txt).
+
+## Development
+
+Serve the repository root with any static server, for example `python3 -m http.server 8000`. Open `http://localhost:8000/`. Run the geometry and export tests with `node --test tests/*.mjs`. GitHub Pages serves the root of the main branch.

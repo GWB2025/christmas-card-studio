@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DEFAULTS, DESIGNS, PALETTES, createCard, renderSVG, sanitise, lettering} from '../studio.mjs';
+
+test('each design produces four usable colour passes inside the measured panel', () => {
+  for (const design of Object.keys(DESIGNS)) {
+    for (const size of [100, 148, 152.4, 170]) {
+      const card = createCard({...DEFAULTS, design, size});
+      assert.equal(card.layers.length, 4);
+      for (const layer of card.layers) {
+        assert.ok(layer.paths.length > 0);
+        for (const path of layer.paths) {
+          assert.ok(path.length > 1);
+          for (const point of path) for (const v of point) {
+            assert.ok(Number.isFinite(v) && v >= 0.04*size && v <= 0.96*size, design+' '+v);
+          }
+        }
+      }
+    }
+  }
+});
+test('single-pen exports preserve geometry, physical page and registration', () => {
+  const card = createCard({...DEFAULTS, size:148});
+  const all = renderSVG(card);
+  assert.match(all, /width="148mm" height="148mm" viewBox="0 0 148 148"/);
+  assert.doesNotMatch(all, /<(rect|text|image|use|line|circle|polyline)\b/);
+  for (const layer of card.layers) {
+    const svg = renderSVG(card, layer.colour);
+    assert.equal((svg.match(/inkscape:groupmode="layer"/g)||[]).length,1);
+    const group = svg.match(/<g\b[\s\S]*?<\/g>/)[0];
+    assert.ok(all.includes(group));
+  }
+});
+test('changing palettes, merging identical pen colours and switching off the border', () => {
+  const base = createCard(DEFAULTS);
+  const other = createCard({...DEFAULTS, colours:PALETTES.frost.colours, border:false});
+  assert.notEqual(base.layers[0].colour, other.layers[0].colour);
+  assert.ok(other.layers.flatMap(x=>x.paths).length < base.layers.flatMap(x=>x.paths).length);
+  const mono = createCard({...DEFAULTS, colours:Array(4).fill('#123456')});
+  assert.equal(mono.layers.length,1);
+  assert.equal(mono.layers[0].paths.length,base.layers.flatMap(x=>x.paths).length);
+});
+test('lettering supports cases and punctuation, both lines may be left empty', () => {
+  for (const style of ['script','sans']) {
+    assert.ok(lettering("Merry Christmas, Gordon!",style,75,110,9,110).length > 20);
+    assert.deepEqual(lettering(' ',style,75,110,9,110),[]);
+  }
+  const empty = createCard({...DEFAULTS, greeting:'', subtitle:''});
+  assert.ok(empty.layers.flatMap(x=>x.paths).length < createCard(DEFAULTS).layers.flatMap(x=>x.paths).length);
+});
+test('damaged drafts fall back to usable settings and unsupported characters are reported', () => {
+  const s = sanitise({design:'wrong', size:'bad', width:0, colours:[], greeting:'<hi>🎅'});
+  assert.equal(s.size,DEFAULTS.size);
+  assert.equal(s.design,DEFAULTS.design);
+  assert.deepEqual(s.colours,DEFAULTS.colours);
+  assert.ok(createCard(s).missing.includes('🎅'));
+  assert.doesNotMatch(renderSVG(createCard(s)), /<hi>|🎅|NaN|undefined/);
+});

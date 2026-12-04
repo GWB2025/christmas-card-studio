@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#183d32">
+  <meta name="description" content="Design a Christmas card for a pen plotter. Personalise the artwork and lettering, then export a true-size, colour-separated SVG.">
+  <title>Christmas Card Studio · Winter Post</title>
+  <link rel="icon" href="./stamp.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol>
+  <symbol id="i-guides" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M5 20l2-7L18 2l4 4-11 11-6 3Zm2-7 4 4m4-12 4 4"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 12h11m5 0h2M3 18h4m5 0h9"/><circle cx="9.5" cy="6" r="2.3"/><circle cx="16.5" cy="12" r="2.3"/><circle cx="9.5" cy="18" r="2.3"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</defs></svg>
+<header class="mast"><div class="mast-inner">
+  <a class="brand" href="./" aria-label="Winter Post home"><img src="./stamp.svg" width="38" height="40" alt="">Winter Post</a>
+  <nav aria-label="Studio navigation"><a href="#workbench" class="current">Workbench</a><button class="guide-trigger"><svg class="ico"><use href="#i-guide"/></svg>Plotting guide</button></nav>
+</div></header>
+<main id="workbench">
+  <div class="hero"><div><h1>Christmas Card Studio</h1><p>Choose a design, personalise the greeting and plot it in colour.</p></div>
+    <button class="primary" id="open-export"><svg class="ico"><use href="#i-download"/></svg>Export SVG</button>
+  </div>
+  <div class="workspace">
+    <section class="preview panel" aria-labelledby="preview-title">
+      <header class="panel-head"><h2 id="preview-title">Card preview</h2><button id="guides" class="soft" aria-pressed="false"><svg class="ico"><use href="#i-guides"/></svg>Guides</button></header>
+      <div class="mat">
+        <span class="reg tl" aria-hidden="true"></span><span class="reg tr" aria-hidden="true"></span><span class="reg bl" aria-hidden="true"></span><span class="reg br" aria-hidden="true"></span>
+        <div class="paper-wrap"><div class="paper" id="art" role="img" aria-label="Card artwork"></div><div class="dimension" aria-hidden="true"><span id="dimension">152.4 mm</span></div></div>
+      </div>
+      <div class="caption"><div><div class="label">Card front</div><h3 id="active-title">Heirloom baubles</h3></div><div class="ink-count"><span class="ink-dots" id="dots"></span><span id="count">4 pen passes</span></div></div>
+    </section>
+    <aside class="editor panel" aria-label="Card editor">
+      <header class="panel-head"><h2>Card editor</h2><svg class="ico head-icon" aria-hidden="true"><use href="#i-sliders"/></svg></header>
+      <div class="block design-block"><h3 class="label">Design library</h3><div id="designs" class="design-grid" role="group" aria-label="Card designs"></div></div>
+      <div class="block">
+        <div class="section-line"><h3 class="label">Lettering</h3><label class="sr-only" for="style">Greeting lettering style</label><select id="style" class="quiet-select"><option value="script">Script</option><option value="sans">Simple print</option></select></div>
+        <div class="fields"><label>Greeting<input id="greeting" maxlength="48" autocomplete="off"></label><label>Second line<input id="subtitle" maxlength="54" autocomplete="off"></label></div>
+        <p class="warning" id="text-note" hidden></p>
+      </div>
+      <details class="fold" open><summary><span class="label">Pen palette</span><span class="chev"></span></summary>
+        <div class="fold-body"><label class="sr-only" for="palette">Pen palette preset</label><select id="palette"></select>
+        <div id="inks" class="inks"></div></div>
+      </details>
+      <details class="fold"><summary><span class="label">Card &amp; pen settings</span><span class="chev"></span></summary>
+        <div class="fold-body settings"><p>Craft UK white card · 300 gsm. Measure one folded side for an exact fit.</p>
+        <div class="pair"><label>Folded side (mm)<input id="size" type="number" min="100" max="170" step="0.1"></label><label>Pen width (mm)<input id="width" type="number" min="0.2" max="1.2" step="0.01"></label></div>
+        <label class="check"><input id="border" type="checkbox">Fine corner border</label></div>
+      </details>
+    </aside>
+  </div>
+  <noscript>This studio needs JavaScript to draw and export your card.</noscript>
+</main>
+<footer><span>Winter Post <span class="sep">/</span> Christmas Card Studio</span><a href="https://github.com/GWB2025/christmas-card-studio">Project on GitHub ↗</a></footer>
+<dialog id="export-dialog" aria-labelledby="export-title"><div class="dialog-head"><h2 id="export-title">Export artwork</h2><button class="close" aria-label="Close export options"><svg class="ico"><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body"><p id="export-spec"></p><button class="export-all" id="whole"><svg class="ico"><use href="#i-layers"/></svg><span><strong>Complete card</strong><small>All pens in one layered SVG</small></span><svg class="ico"><use href="#i-download"/></svg></button>
+  <h3 class="label">Individual pen passes</h3><div id="passes"></div><p id="export-result" role="status"></p><p class="note">Each file uses the same card coordinates. Keep the card and plotter origin fixed between passes.</p></div>
+</dialog>
+<dialog id="guide-dialog" aria-labelledby="guide-title"><div class="dialog-head"><h2 id="guide-title">Plotting guide</h2><button class="close" aria-label="Close plotting guide"><svg class="ico"><use href="#i-close"/></svg></button></div>
+<div class="dialog-body steps">
+  <h3>Measure the folded front</h3><p>The preset is a 6-inch square (152.4 mm). Enter the measured side under <b>Card &amp; pen settings</b>. Each SVG covers one square panel.</p>
+  <h3>Position the card</h3><p>Fold the blank with the front facing up and the fold on the left. Secure it square to the carrier and align its top-left corner with the drawing origin. Check the raised pen clears both layers of the 300 gsm stock.</p>
+  <h3>Set up SVG Plotter</h3><p>Export the <b>Complete card</b>. In SVG Plotter choose a custom square page of the same size, select <b>Keep original size and position</b> and leave rotation at 0°. Use the stroke colours for the pen passes.</p>
+  <h3>Run a paper proof</h3><p>Try a scrap square first. Check the border and the registration of two colours. For separate SVGs, load each at the same settings and leave the card and origin in place when changing pens.</p>
+</div></dialog>
+<p role="status" id="status" class="toast"></p>
+</body></html>
