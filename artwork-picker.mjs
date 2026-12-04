@@ -23,7 +23,6 @@ export function setupArtworkPicker(onChange){
   }
   function show(record,art){
     remove.hidden=!record;
-    el('art-size-control').hidden=!record;
     el('art-filename').textContent=record?.name||'';
     onChange(art,record?.name||'');
   }

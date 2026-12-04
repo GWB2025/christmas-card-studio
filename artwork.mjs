@@ -1,4 +1,5 @@
-import {sanitise,colourName} from './studio.mjs?v=10';
+import {sanitise,colourName} from './studio.mjs?v=12';
+import {composeLeft} from './left-designs.mjs?v=12';
 import {flatten} from './handwriting.mjs?v=10';
 
 const maxPoints=250000;
@@ -51,12 +52,15 @@ export function buildArtwork(shapes){
   if(!pens.size) throw Error('No visible vector paths were found. Convert lettering or bitmap artwork to paths first.');
   return {box,layers:[...pens].map(([colour,paths])=>({colour,name:colourName(colour),paths}))};
 }
-export function createLeft(input,art){
-  const {cardWidth,cardHeight,width,design,leftScale}=sanitise(input);
-  const card={panel:'inside-left',cardWidth,cardHeight,width,design,layers:[],missing:[]};
+export function createLeft(input,importedArt=null,faces=null){
+  const settings=sanitise(input);
+  const {cardWidth,cardHeight,width,design,leftScale,leftDesign}=settings;
+  const art=leftDesign==='import'?importedArt:composeLeft(settings,importedArt,faces);
+  const card={panel:'inside-left',cardWidth,cardHeight,width,design,leftDesign,layers:[],missing:art?.missing||[],fontNeeded:!!art?.fontNeeded};
   if(!art) return card;
   const {left,right,top,bottom}=art.box;
-  const scale=leftScale/100*Math.min((cardWidth-16)/(right-left),(cardHeight-16)/(bottom-top));
+  const fit=Math.min((cardWidth-16)/(right-left),(cardHeight-16)/(bottom-top));
+  const scale=leftScale/100*(leftDesign==='import'?fit:Math.min(1,fit));
   const cx=(left+right)/2,cy=(top+bottom)/2;
   card.layers=art.layers.map(layer=>({...layer,paths:layer.paths.map(p=>p.map(([x,y])=>[
     cardWidth/2+(x-cx)*scale,cardHeight/2+(y-cy)*scale

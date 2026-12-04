@@ -20,7 +20,11 @@ Serve the repository root with any static server, for example `python3 -m http.s
 
 ## Inside left artwork
 
-Choose **Inside left → Import SVG artwork…** to open a local vector drawing. The studio centres the drawing on the folded panel, keeps its proportions and allows an 8 mm margin at full size. Adjust **Artwork size** for more white space. The preview and exported pen paths use the original solid stroke colours. Shapes with only a fill are outlined in that colour. The browser remembers the imported file. Use the same button to replace it or choose **Remove artwork** to clear the panel.
+Under **Inside left → Design**, choose the 95 × 50 mm **Christmas train ticket** to personalise the passengers and ticket inspector, the **Christmas route map** to name three stops, or the **Unwrapping parcel** for a trail of hearts towards the greeting. The built-in designs use the card’s pen palette. Adjust **Artwork size** to reduce the design on the panel.
+
+Choose **Child’s drawing keepsake** to import a vector drawing and add a handwritten caption beneath it. The ticket inspector and keepsake caption can use the same handwriting as the inside note, or any font in the library. Switching designs keeps your imported drawing available.
+
+Choose **Imported SVG → Import SVG artwork…** to open a local vector drawing. The studio centres the drawing on the folded panel, keeps its proportions and allows an 8 mm margin at full size. Adjust **Artwork size** for more white space. The preview and exported pen paths use the original solid stroke colours. Shapes with only a fill are outlined in that colour. The browser remembers the imported file. Use the same button to replace it or choose **Remove artwork** to clear the panel.
 
 Paths, basic shapes, groups, transforms and local clones are supported. Convert lettering to paths and flatten effects before import. Bitmap images require vector tracing first. Path normalisation uses [path-data-polyfill](https://github.com/jarek-foksa/path-data-polyfill) under its [MIT licence](vendor/PATH_DATA_LICENSE.txt).
 
