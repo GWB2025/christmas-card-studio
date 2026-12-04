@@ -9,7 +9,7 @@ The card starts at 152.4 × 152.4 mm, the nominal folded size of a 6-inch square
 ## Plot with SVG Plotter
 
 1. Secure the blank front-up on the carrier, with the fold on the left. Align the top-left corner with the drawing origin. Check pen lift with the stock in place.
-2. Choose **Export SVG → Complete card**. Load the file in SVG Plotter, select a custom square page matching the blank and choose **Keep original size and position**, with zero rotation.
+2. Choose **Export SVG → Card front · all pens**. Load the file in SVG Plotter, select a custom square page matching the blank and choose **Keep original size and position**, with zero rotation.
 3. Use the stroke colours for pen changes. For manual runs, download the individual pen passes. Keep the card, placement and origin fixed through the last pass. Proof on scrap first.
 
 The browser remembers the last card on this device. The static site uses no account, remote fonts or build step. All artwork is generated locally. The two Hershey lettering alphabets are credited in [FONT-NOTICE.txt](FONT-NOTICE.txt).
@@ -25,3 +25,9 @@ Open **Inside right**, choose a suggestion or type your own greeting, then enter
 **Studio script** is a built-in single-line hand. **Choose font file…** opens a local TrueType (TTF), OpenType (OTF) or single-line SVG font. **Choose installed font…** is available in browsers that offer local font access. Ordinary desktop fonts plot their contours. A single-line SVG handwriting font plots the original pen strokes. The app remembers the chosen font in this browser’s IndexedDB and stores the text in its local draft. Font parsing uses [opentype.js](https://github.com/opentypejs/opentype.js) under the [MIT licence](vendor/OPENTYPE_LICENSE.txt).
 
 Export the front and inside as separate square SVGs. With the card open and its inside facing up, align the top of the crease with the drawing origin and the inside right panel on the same square carrier position used for the front. Keep the opposite panel clear of the carriage, or plot the message onto a separate insert.
+
+## Outside back
+
+Choose **Card back** to edit “This card was made with the help of Grandad.” Under **Text position**, choose **Top**, **Middle** or **Bottom**. Bottom is the default. Each line is centred and drawn with the Detail pen. Text wraps automatically, and you can insert a line break with Return. Top and bottom placements leave 12 mm between the edge and the nearest pen stroke centreline.
+
+Choose **Export SVG → Card back · all pens**. Turn the folded card over from left to right and place it back on the carrier with the outside back facing up, the fold on the right and its top-left corner at the drawing origin. Use **Keep original size and position**.

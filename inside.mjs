@@ -1,4 +1,4 @@
-import {sanitise, strokeLine, colourName} from './studio.mjs?v=5';
+import {sanitise, strokeLine, colourName} from './studio.mjs?v=6';
 import {PRINTS} from './prints.mjs';
 
 export const SUGGESTIONS=[
@@ -64,6 +64,21 @@ function layoutBlock(value,face,height,centred,maxWidth=120){
   return {paths:paths.map(p=>p.map(([x,y])=>[x,y-box.top])),missing,height:box.bottom-box.top,width};
 }
 const builtIn=style=>({line:(text,height)=>strokeLine(text,style,height)});
+export function createBack(input){
+  const s=sanitise(input), inset=12, available=s.size-2*inset;
+  const block=layoutBlock(s.backMessage,builtIn('sans'),3.6,true,available);
+  const card={panel:'back',design:s.design,size:s.size,width:s.width,layers:[],scale:1,missing:[]};
+  if(!block) return card;
+  card.missing=[...block.missing];
+  if(!block.paths.length) return card;
+  card.scale=Math.min(1,available/Math.max(1,block.height));
+  const height=block.height*card.scale;
+  const top={top:inset,middle:(s.size-height)/2,bottom:s.size-inset-height}[s.backPosition];
+  const paths=block.paths.map(path=>path.map(([x,y])=>[s.size/2+x*card.scale,top+y*card.scale]));
+  const colour=s.colours[3];
+  card.layers.push({colour,name:colourName(colour),paths});
+  return card;
+}
 export function createInside(input,customFont=null){
   const s=sanitise(input), mm=s.size/150;
   const fontNeeded=Boolean(s.personalNote.trim() && s.noteFont==='custom' && !customFont);
