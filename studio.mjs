@@ -1,5 +1,5 @@
 import {fonts} from './fonts.mjs';
-import {DESIGNS, border} from './designs.mjs';
+import {DESIGNS, border} from './designs.mjs?v=8';
 import {PRINTS} from './prints.mjs';
 export {DESIGNS};
 export const PALETTES = {

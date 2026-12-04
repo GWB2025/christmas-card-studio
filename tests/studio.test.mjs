@@ -60,3 +60,23 @@ test('the three-pen Christmas preset exports precisely red, green and blue', () 
   const card = createCard({...DEFAULTS, colours:PALETTES.three.colours});
   assert.deepEqual(new Set(card.layers.map(l=>l.colour)),new Set(DEFAULTS.colours.slice(1)));
 });
+
+test('tree, toys and snowman artwork leave the front lettering clear and retain every pen pass',()=>{
+  const signatures=new Set();
+  for(const design of ['parcels','toys','snowman']){
+    assert.ok(Object.hasOwn(DESIGNS,design),'Missing design: '+design);
+    const bare={...DEFAULTS,design,size:150,border:false,greeting:'',subtitle:''};
+    const card=createCard(bare);
+    const paths=card.layers.flatMap(l=>l.paths);
+    assert.equal(card.layers.length,4);
+    assert.ok(paths.flat().every(([x,y])=>x>=12 && x<=138 && y>=10 && y<=98));
+    for(const path of paths) assert.ok(path.some(([x,y])=>Math.hypot(x-path[0][0],y-path[0][1])>.2));
+    for(const layer of card.layers){
+      const single=renderSVG(card,layer.colour);
+      assert.equal((single.match(/<path /g)||[]).length,layer.paths.length);
+    }
+    assert.equal(createCard({...bare,colours:PALETTES.three.colours}).layers.length,3);
+    signatures.add(JSON.stringify(paths));
+  }
+  assert.equal(signatures.size,3);
+});

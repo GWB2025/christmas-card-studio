@@ -163,11 +163,184 @@ function snowflake(draw){
   for(const [r,c] of [[5.2,BLUE],[8.3,GOLD]]) draw(c,seq(6,t=>polar(x,y,r,t*TAU-Math.PI/2)));
   for(const [sx,sy,r] of [[30,34,2.1],[26,65,1.45],[41,84,2],[117,30,1.6],[124,73,2],[109,86,1.4]]) sparkle(draw,sx,sy,r);
 }
+// Each four-number segment supplies a quadratic control point and an end point.
+// Two-number segments are straight edges in the same continuous pen stroke.
+function outline(draw,colour,start,...segments){
+  const path=[start];
+  for(const s of segments){
+    if(s.length===2) path.push(s);
+    else path.push(...curve(path.at(-1),s.slice(0,2),s.slice(2),12).slice(1));
+  }
+  draw(colour,path);
+}
+function star(draw,x,y,r,colour=GOLD){
+  draw(colour,seq(10,t=>polar(x,y,Math.round(t*10)%2?r*.44:r,TAU*t-Math.PI/2)));
+}
+function present(draw,x,y,w,h,paper,ribbon,pattern){
+  // The lid recedes to the right. The ribbon continues over the top face.
+  const d=w*.24, rise=d*.7, stripe=w*.18, mid=w*.50;
+  const p=(u,v)=>[x+u,y+v];
+  draw(paper,[p(0,0),p(w,0),p(w,h),p(0,h),p(0,0),p(d,-rise),p(w+d,-rise),p(w,0)]);
+  draw(paper,[p(w+d,-rise),p(w+d,h-rise),p(w,h)]);
+  for(const side of [-1,1]){
+    const a=mid+side*stripe/2;
+    draw(ribbon,[p(a,h),p(a,0),p(a+d,-rise)]);
+    const knot=p(mid+d*.52,-rise*.55);
+    const loop=(u,v)=>[knot[0]+side*u,knot[1]+v];
+    draw(ribbon,[...curve(knot,loop(w*.12,-h*.65),loop(w*.28,-h*.46),10),
+      ...curve(loop(w*.28,-h*.46),loop(w*.39,-h*.19),knot,10).slice(1)]);
+  }
+  if(pattern==='dots'){
+    for(const u of [.16,.81]) for(const v of [.28,.72]) draw(paper,ring(x+u*w,y+v*h,.65));
+  }else if(pattern==='stripes'){
+    for(const u of [.10,.66]) for(const v of [.37,.78]) draw(paper,[p(u*w,v*h),p((u+.21)*w,(v-.25)*h)]);
+  }
+}
+function christmasTree(draw){
+  star(draw,75,17.5,6.2);
+  // A single silhouette with turned-up branch tips and a scalloped lower skirt.
+  const flank=[
+    [-2,30,-11.5,38.8],[-8.6,39.8,-5.4,38.6],[-7.8,43.2,-15.7,47.6],
+    [-13.3,49,-8.7,47.7],[-12,54.6,-21.8,58.6],[-19,60.8,-13.1,58.4],
+    [-16.7,65.3,-29.3,71.4],[-26,74.8,-19.5,71.8],[-20.5,74.2,-22.4,76],
+    [-15.4,76.3,-10.8,72.9],[-11.4,75.4,-13.1,77],[-5.8,77.5,0,73.9]
+  ];
+  for(const side of [1,-1]){
+    const absolute=flank.map(([cx,cy,x,y])=>[75+side*cx,cy,75+side*x,y]);
+    outline(draw,GREEN,[75,23.2],...absolute);
+  }
+  draw(GOLD,[[72.5,75.8],[72.5,83],[77.5,83],[77.5,75.8]]);
+  draw(GOLD,curve([74.5,78],[75.8,79.4],[75.1,81.7],8));
+  // The swags hang from branch tips, each tracing one unbroken strand.
+  outline(draw,GOLD,[68.1,36.4],[75,41.2,81.8,34.8]);
+  outline(draw,GOLD,[63.5,47.1],[72.4,52.5,85.4,41.2]);
+  outline(draw,GOLD,[58.3,58.5],[72,65.5,91.7,51.1]);
+  outline(draw,GOLD,[52.6,69.9],[68.5,78.5,97.3,61.8]);
+  for(const [x,y,r,c] of [[74,31.7,1.35,RED],[69.1,42.4,1.55,BLUE],[78.6,43.2,1.65,RED],
+    [65.6,53.1,1.75,RED],[78.8,53.2,1.75,BLUE],[85,48.9,1.25,RED],[60.7,64.2,1.6,BLUE],
+    [72.3,65.1,2,RED],[84.3,62,1.55,BLUE],[89.7,68.9,1.65,RED]]){
+    draw(GOLD,[[x,y-r-1.2],[x,y-r]]);
+    draw(c,ring(x,y,r));
+  }
+  for(const [x,y] of [[68,56.2],[80.4,66.9],[75.6,46.4],[56.8,68.6],[88,55.2]]) {
+    outline(draw,GREEN,[x-1.6,y+1],[x-.2,y+.3,x+.5,y-.8],[x+.4,y+.2,x+.5,y+1]);
+  }
+  present(draw,29,80,18,11,BLUE,GOLD,'stripes');
+  present(draw,54,86,17,9.3,RED,GREEN,'dots');
+  present(draw,92,79.8,15,11.3,GREEN,RED,'stripes');
+  present(draw,115,86.5,10.4,8,BLUE,GOLD,'dots');
+  for(const [x,y,r] of [[42,41,2.3],[56,28,1.3],[102,34,2.2],[113,53,1.65],[36,59,1.3]]) sparkle(draw,x,y,r);
+}
+function wheel(draw,x,y,r,spokes=false){
+  draw(BLUE,ring(x,y,r));
+  draw(GOLD,ring(x,y,r*.67));
+  draw(RED,ring(x,y,r*.24));
+  if(spokes) for(let i=0;i<8;i++) draw(GOLD,[polar(x,y,r*.28,i*TAU/8),polar(x,y,r*.63,i*TAU/8)]);
+}
+function toyTrain(draw){
+  // Little wooden locomotive, facing left.
+  outline(draw,GREEN,[53,39.3],[53,36.7,55.4,36.2],[70.3,36.2],[73,36.2,73.2,39.3],[53,39.3]);
+  draw(RED,[[55,39.3],[55,67],[71.3,67],[71.3,39.3]]);
+  outline(draw,BLUE,[58.2,53],[58.2,46.2],[58.2,42.3,62.9,42.3],[67.7,42.3,67.7,46.2],[67.7,53],[58.2,53]);
+  draw(BLUE,[[63,42.5],[63,53]]);
+  outline(draw,RED,[55,53.5],[36.2,53.5],[30.8,53.5,30.8,60.2],[30.8,66,36.2,67],[55,67]);
+  for(const x of [36.6,50.9]) outline(draw,GOLD,[x,53.9],[x-2.1,60.4,x,66.6]);
+  // A flared funnel and brass steam dome.
+  draw(BLUE,[[38.2,53.4],[37.6,45],[34.5,41.7],[34.5,40],[43.8,40],[43.8,41.7],[41.2,45],[40.7,53.4]]);
+  draw(GOLD,[[37.9,45.4],[41,45.4]]);
+  outline(draw,GOLD,[46,53.2],[46,51.2],[46,48.9,48.3,48.9],[50.5,48.9,50.5,51.2],[50.5,53.2]);
+  draw(GREEN,[[28.5,67.3],[73.8,67.3],[73.8,70.3],[28.5,70.3],[28.5,67.3]]);
+  draw(RED,[[28.8,70.8],[20.4,77.4],[28.6,77.4],[31.8,70.8]]);
+  draw(RED,[[25,76.1],[28.3,72.4]]);
+  wheel(draw,36.4,76.3,5.6); wheel(draw,49.4,76.3,5.6); wheel(draw,64.9,77.6,7.1,true);
+  draw(GOLD,[[73.4,72.3],[77.3,72.3],[79.1,74.4],[83,74.4]]);
+  // Carriage and alphabet block. The bear's paws rest on its top rail.
+  outline(draw,BLUE,[83.2,65.5],[126.3,65.5],[125.1,77.2],[85.4,77.2],[83.2,65.5]);
+  draw(GREEN,[[84.3,69.1],[125.6,69.1]]);
+  for(const x of [87.5,121.1]) draw(GOLD,ring(x,72.8,.75));
+  for(const x of [95.3,104.7,114.1]) star(draw,x,73,2.15,RED);
+  wheel(draw,91.7,81,3.65); wheel(draw,117.7,81,3.65);
+  draw(RED,[[84.8,64.9],[83.5,55.9],[92.2,54.5],[93.6,64.9]]);
+  draw(GOLD,[[86.3,62.8],[87.3,58.1],[89.9,62.3]]);draw(GOLD,[[86.9,61],[89,60.6]]);
+  // Bear's face, inset ears and embroidered muzzle.
+  const head=[105.7,45.3];
+  for(const side of [-1,1]){
+    const at=(dx,dy)=>[head[0]+side*dx,head[1]+dy];
+    draw(GOLD,[...curve(at(7.6,-6),at(10,-11.3),at(12.5,-7.6)),...curve(at(12.5,-7.6),at(14,-3.5),at(9.7,-2.4)).slice(1)]);
+    draw(GOLD,curve(at(9.7,-6.4),at(12.4,-7.8),at(11.9,-5.2)));
+  }
+  draw(GOLD,ring(...head,10,8.7));
+  for(const x of [101.8,109.5]) draw(BLUE,ring(x,44.3,.66));
+  draw(GOLD,ring(105.7,48.2,4.7,3));
+  outline(draw,BLUE,[104,46.9],[105.7,46.1,107.3,46.9],[105.7,48.3],[104,46.9]);
+  outline(draw,BLUE,[105.7,48.3],[105.7,49.2],[104.8,50,104,49.2]);
+  outline(draw,BLUE,[105.7,49.2],[106.7,50,107.6,49.1]);
+  outline(draw,GOLD,[100.5,53],[98,54,96.5,58.5],[95.3,60.1,95,62.7]);
+  outline(draw,GOLD,[110.9,53],[114,54.1,115.3,58.5],[116.1,60,116.3,62.7]);
+  // Soft neck ribbon and two rounded paws.
+  outline(draw,RED,[100,54.8],[103,54.4,105.5,56.2],[109,54.4,111.5,54.7],[112,58.9],[109.7,59.5,106,57.6],[102,59.9,99.7,58.6],[100,54.8]);
+  draw(RED,ring(105.8,57,1,1.2));
+  for(const x of [96.8,114.6]){
+    outline(draw,GOLD,[x-2.5,65],[x-3,61.4,x,61.3],[x+3.2,61.3,x+2.6,65]);
+    draw(GOLD,[[x-.7,63.7],[x-.7,64.9]]);
+  }
+  // Rising puffs, then a few isolated stars above the toys.
+  outline(draw,BLUE,[39.4,36.7],[35.8,32.3,40.6,31.6],[42.6,31.3,43.1,29.8]);
+  outline(draw,BLUE,[43.4,27.2],[39.7,27.8,39.8,24.5],[40,21.5,43.7,21.8],[46.1,17.7,49.4,20.1],[52.3,18.7,54.7,20.8],[57.6,24.2,53,25.6],[51.6,28.7,47.5,26.7],[46.8,29,43.4,27.2]);
+  for(const [x,y,r] of [[27,29,2.4],[64,24,1.6],[84,32,2.6],[119,25,1.75],[129,44,1.5]]) sparkle(draw,x,y,r);
+  outline(draw,GREEN,[23,87.1],[48,86.4,71.4,87.1]);
+  outline(draw,GREEN,[80.5,87.2],[105.2,86.5,129,87.1]);
+}
+function snowman(draw){
+  // A gently tapered crown and curved brim, cocked towards the robin.
+  outline(draw,BLUE,[63.8,29.6],[60.6,16.1],[59.8,14.6,62,14],[78.7,11.2],[80.5,11,80.7,12.4],[82.2,26.7]);
+  outline(draw,RED,[63.2,26],[71.2,25.8,81.8,22.6]);
+  outline(draw,BLUE,[60.3,30.3],[71.5,29.4,84.7,25.9],[87.5,25,88,26.7],[88.4,28.1,85.5,29.2],[72.2,33.4,60.9,33.6],[57.8,33.8,57.9,32],[58,30.8,60.3,30.3]);
+  leaf(draw,[78.4,22.4],[83.3,15.5],1.1);
+  berry(draw,80.3,21.9,1.2);berry(draw,82.3,22.7,.9);
+  // Open contours stop at the scarf, nose and hat.
+  outline(draw,BLUE,[62.1,33.7],[58.8,41.7,64.5,46.1]);
+  outline(draw,BLUE,[81.7,30.7],[84.4,33.1,84.7,35.7]);
+  outline(draw,BLUE,[84.7,39.7],[83.9,44.2,79.5,46.3]);
+  draw(BLUE,ring(73.8,36.9,.9));draw(BLUE,ring(80.8,35.8,.83));
+  outline(draw,GOLD,[78.8,38.2],[85.3,36.8,92.1,36.5],[86.3,39.2,79.6,40],[78.3,39.3,78.8,38.2]);
+  for(const [x,y] of [[71.3,40.7],[73.6,42.1],[76.2,42.6],[78.7,42.1]]) draw(BLUE,ring(x,y,.52));
+  // Knitted scarf, one end hanging clear of the coal buttons.
+  outline(draw,RED,[64,45.8],[72.1,48.1,80.8,45.8],[83.3,45,84.2,47.4],[85,50.4,81.7,51.3],[72.2,54.1,62.7,50.6],[60.2,49.6,61,47.4],[61.8,45.2,64,45.8]);
+  for(const x of [65.2,69,72.8,76.6,80.4]) draw(RED,curve([x,47.7],[x+.7,49.1],[x+.3,50.4],7));
+  outline(draw,RED,[65.5,51.6],[65.5,57.1,62.1,63.1],[65.1,65.1],[67.7,66],[72.6,59.4,72.6,52.6]);
+  draw(RED,curve([63.6,60.7],[66.5,63.4],[69.2,63.6],10));
+  for(const [x,y] of [[62.4,63.6],[64,64.7],[65.8,65.6],[67.5,66.4]]) draw(RED,[[x,y],[x-1.1,y+2]]);
+  // Sweeping outer silhouette of one large snowball under the collar.
+  outline(draw,BLUE,[63.2,51.3],[56.4,54.5,53.1,63.2],[46.9,78,56.1,85.6],[63,92,78,90.7],[93.6,90.3,98.2,81.5],[104,68.8,91.5,57.1],[86.4,52.6,82.9,51.4]);
+  outline(draw,BLUE,[55.8,75.2],[55.6,81,61,83.7]);
+  for(const [x,y] of [[78,57.8],[80,66.1],[80.5,74.5]]){
+    draw(BLUE,ring(x,y,1.6)); draw(BLUE,[[x-.65,y+.25],[x+.6,y-.3]]);
+  }
+  draw(GOLD,[[54.9,59],[47.5,55],[42,46.5],[36.8,42.6]]);
+  draw(GOLD,[[47.5,55],[40.9,52.1],[36.2,52.3]]);
+  draw(GOLD,[[42,46.5],[42.7,41.9]]);
+  draw(GOLD,[[94.3,60.3],[103.3,54.5],[110.4,46.2],[118,45.1]]);
+  draw(GOLD,[[103.3,54.5],[112.4,53.3],[117.4,50.6]]);
+  // A robin perched on the twig, looking back at the snowman.
+  outline(draw,BLUE,[107.4,40.2],[105.6,34.5,109.6,33.5],[112.9,32.5,114.4,36.4],[116,38.2,118.1,38.9],[123.6,37.1],[120.8,40.5],[115.5,42.7],[111.6,45,108.5,42.4],[107.4,40.2]);
+  draw(GOLD,[[107,37.1],[104.1,37.9],[107.2,38.8]]);
+  draw(BLUE,ring(109.5,36.3,.53));
+  outline(draw,RED,[107.7,38.9],[111.8,38.1,112.3,42.9]);
+  outline(draw,BLUE,[113.2,37.5],[116,40,118.3,39.8]);
+  for(const x of [111.8,114.2]) draw(GOLD,[[x,43.4],[x-.2,45.5]]);
+  outline(draw,BLUE,[32,90.3],[43,87.4,55.1,88.3]);
+  outline(draw,BLUE,[89,90.5],[105.8,86,120.2,89]);
+  for(const [x,y,r] of [[32,29,2.35],[48,17.4,1.6],[108,19.9,2.7],[128,62,1.8],[35.5,71.8,1.65]]) sparkle(draw,x,y,r,GREEN);
+}
 export const DESIGNS={
   baubles:{name:'Heirloom baubles', draw:baubles},
   wreath:{name:'Woodland wreath', draw:wreath},
   alpine:{name:'Alpine village', draw:alpine},
-  snowflake:{name:'Nordic snowflake', draw:snowflake}
+  snowflake:{name:'Nordic snowflake', draw:snowflake},
+  parcels:{name:'Parcels under the tree', draw:christmasTree},
+  toys:{name:'Toybox express', draw:toyTrain},
+  snowman:{name:'Snowman and robin', draw:snowman}
 };
 export function border(draw) {
   const low=7.2,high=150-low;
