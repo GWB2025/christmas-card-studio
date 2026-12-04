@@ -7,9 +7,9 @@
   <meta name="description" content="Design a Christmas card for a pen plotter. Personalise the artwork and lettering, then export a true-size, colour-separated SVG.">
   <title>Christmas Card Studio · Winter Post</title>
   <link rel="icon" href="./stamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=5">
+  <link rel="stylesheet" href="./styles.css?v=7">
   <script src="./vendor/opentype.min.js" defer></script>
-  <script type="module" src="./app.mjs?v=6"></script>
+  <script type="module" src="./app.mjs?v=7"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -47,29 +47,35 @@
       <header class="panel-head"><h2>Card editor</h2><svg class="ico head-icon" aria-hidden="true"><use href="#i-sliders"/></svg></header>
       <div id="front-controls"><div class="block design-block"><h3 class="label">Design library</h3><div id="designs" class="design-grid" role="group" aria-label="Card designs"></div></div>
       <div class="block">
-        <div class="section-line"><h3 class="label">Lettering</h3><label class="sr-only" for="style">Greeting lettering style</label><select id="style" class="quiet-select"><option value="script">Script</option><option value="sans">Simple print</option></select></div>
-        <div class="fields"><label>Greeting<input id="greeting" maxlength="48" autocomplete="off"></label><label>Second line<input id="subtitle" maxlength="54" autocomplete="off"></label></div>
+        <div class="section-line"><h3 class="label">Lettering</h3></div>
+        <div class="fields">
+          <div class="inside-fields"><label>Greeting<input id="greeting" maxlength="48" autocomplete="off"></label>
+            <label>Greeting font<select id="style" data-font><option value="script">Studio script</option><option value="sans">Simple print</option></select></label></div>
+          <div class="inside-fields"><label>Second line<input id="subtitle" maxlength="54" autocomplete="off"></label>
+            <label>Second line font<select id="subtitleFont" data-font><option value="sans">Simple print</option><option value="script">Studio script</option></select></label></div>
+        </div>
         <p class="warning" id="text-note" hidden></p>
       </div>
       </div>
       <div id="inside-controls" hidden>
         <div class="block inside-fields">
+          <h3 class="label">Recipient</h3>
+          <label>To line<textarea id="recipient" rows="2" maxlength="120" placeholder="To Mummy and Daddy,"></textarea></label>
+          <button type="button" class="soft" id="recipient-example">Use “To Mummy and Daddy,”</button>
+          <label>Recipient font<select id="recipientFont" data-font><option value="handwriting">Same as handwritten note</option><option value="script">Studio script</option><option value="sans">Simple print</option></select></label>
+        </div>
+        <div class="block inside-fields">
           <h3 class="label">Inside greeting</h3>
           <label>Message suggestions<select id="suggestion"><option value="">Choose a Christmas message…</option></select></label>
           <label>Greeting message<textarea id="insideGreeting" rows="3" maxlength="240"></textarea></label>
+          <label>Greeting font<select id="insideGreetingFont" data-font><option value="sans">Simple print</option><option value="script">Studio script</option></select></label>
         </div>
         <div class="block inside-fields">
           <h3 class="label">Handwritten note</h3>
           <label>Your note below the greeting<textarea id="personalNote" rows="4" maxlength="500" placeholder="With love,&#10;Your name"></textarea></label>
           <fieldset class="print-picker"><legend>Sign-off icon</legend><div id="print-choices"></div></fieldset>
-          <div class="note-options"><label>Handwriting font<select id="noteFont"><option value="script">Studio script</option><option value="custom" disabled>Imported handwriting</option></select></label>
+          <div class="note-options"><label>Handwriting font<select id="noteFont" data-font><option value="script">Studio script</option><option value="sans">Simple print</option></select></label>
           <label>Size (mm)<select id="noteSize"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label></div>
-          <div class="font-actions"><button type="button" class="soft" id="file-trigger">Choose font file…</button>
-          <input type="file" id="font-file" accept=".otf,.ttf,.svg" hidden>
-          <button type="button" class="soft" id="list-fonts" hidden>Choose installed font…</button></div>
-          <select id="installed-font" aria-label="Installed fonts" hidden></select>
-          <small>Open a TTF, OTF or single-line SVG font from your Mac. The font stays in this browser.</small>
-          <p class="note-info" id="font-status" role="status"></p>
           <div class="inside-inks" id="inside-inks" aria-label="Inside pen colours"></div>
           <p class="warning" id="inside-note" role="status" hidden></p>
         </div>
@@ -77,11 +83,23 @@
       <div id="back-controls" hidden>
         <div class="block inside-fields">
           <label>Back message<textarea id="backMessage" rows="3" maxlength="500" placeholder="Write a message for the back of the card"></textarea></label>
+          <label>Back font<select id="backFont" data-font><option value="sans">Simple print</option><option value="script">Studio script</option></select></label>
           <label>Text position<select id="backPosition"><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select></label>
           <small>The message uses the Detail pen. Press Return to start a new line.</small>
           <p class="warning" id="back-note" role="status" hidden></p>
         </div>
       </div>
+      <details class="fold" open><summary><span class="label">Font library</span><span class="chev"></span></summary>
+        <div class="fold-body inside-fields">
+          <div class="font-actions"><button type="button" class="soft" id="file-trigger">Import font files…</button>
+          <input type="file" id="font-file" accept=".otf,.ttf,.svg" multiple hidden>
+          <button type="button" class="soft" id="list-fonts" hidden>Choose installed font…</button></div>
+          <select id="installed-font" aria-label="Installed fonts" hidden></select>
+          <small>Import TTF, OTF or single-line SVG fonts from your Mac, then choose them in any font menu. Fonts stay in this browser.</small>
+          <small id="font-list"></small>
+          <p class="note-info" id="font-status" role="status"></p>
+        </div>
+      </details>
       <details class="fold" open><summary><span class="label">Pen palette</span><span class="chev"></span></summary>
         <div class="fold-body"><label class="sr-only" for="palette">Pen palette preset</label><select id="palette"></select>
         <div id="inks" class="inks"></div></div>

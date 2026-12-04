@@ -1,14 +1,15 @@
-import {createCard, DEFAULTS, DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=6';
-import {createBack, createInside, SUGGESTIONS} from './inside.mjs?v=6';
+import {createCard, DEFAULTS, DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=7';
+import {createBack, createInside, SUGGESTIONS} from './inside.mjs?v=7';
 import {PRINTS} from './prints.mjs';
-import {setupFontPicker} from './font-picker.mjs?v=3';
+import {setupFontPicker} from './font-picker.mjs?v=7';
 
 const byId=id=>document.getElementById(id);
 const key='winter-post.card.v1';
 const icon=name=>'<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 let state=sanitise(DEFAULTS), card;
 try {state=sanitise(JSON.parse(localStorage.getItem(key)));} catch { /* Browsing without persistent storage is supported. */ }
-let statusTimer, customFont=null;
+let statusTimer;
+const faces=new Map();
 const panelNames={front:'Card front',inside:'Inside right',back:'Card back'};
 const panelFromHash=()=>({'#inside':'inside','#back':'back'}[location.hash]||'front');
 let panel=panelFromHash();
@@ -56,14 +57,13 @@ function setupPalette(){
 function update(){
   let fontError='';
   const inside=panel==='inside';
-  if(inside){
-    try {card=createInside(state,customFont);}
-    catch(error){
-      if(state.noteFont!=='custom'||!customFont) throw error;
-      card=createInside(state,null);
-      fontError='This font could not draw the note. Choose another font or Studio script.';
-    }
-  }else card=panel==='back'?createBack(state):createCard(state);
+  const draw={front:createCard,inside:createInside,back:createBack}[panel];
+  try{card=draw(state,faces);}
+  catch(error){
+    if(!faces.size) throw error;
+    card=draw(state);
+    fontError='A selected font could not draw this text. Choose another font to export.';
+  }
   const title={front:DESIGNS[state.design].name,inside:'Inside message',back:'Back message'}[panel];
   for(const id of Object.keys(panelNames)){
     byId(id+'-controls').hidden=id!==panel;
@@ -74,7 +74,7 @@ function update(){
   const printLabel=state.inkPrint==='none'?'':'. '+PRINTS[state.inkPrint].label;
   const description={
     front:title+' card. '+state.greeting+' '+state.subtitle,
-    inside:'Inside right. '+state.insideGreeting+' '+state.personalNote+printLabel,
+    inside:'Inside right. '+[state.recipient,state.insideGreeting,state.personalNote].filter(Boolean).join(' ')+printLabel,
     back:'Card back. Message at the '+state.backPosition+'. '+state.backMessage
   };
   byId('art').setAttribute('aria-label',description[panel]);
@@ -82,8 +82,9 @@ function update(){
   byId('panel-caption').textContent=panelNames[panel];
   byId('open-export').disabled=!card.layers.length||Boolean(card.fontNeeded);
   if(inside){
+    byId('recipient-example').hidden=Boolean(state.recipient.trim());
     for(const button of byId('print-choices').children) button.setAttribute('aria-pressed',String(button.value===state.inkPrint));
-    const noteRole=state.inkPrint==='none'?'Note':'Note & icon';
+    const noteRole=[state.recipient.trim()?'Recipient':'','Note',state.inkPrint==='none'?'':'icon'].filter(Boolean).join(' / ');
     const inkLabels=[['Greeting',state.colours[2]],[noteRole,state.colours[3]]].map(([role,colour])=>{
       const label=document.createElement('span');
       label.append(swatch(colour),document.createTextNode(role+' · '+colourName(colour)));
@@ -91,15 +92,14 @@ function update(){
     });
     byId('inside-inks').replaceChildren(...inkLabels);
   }
-  if(panel!=='front'){
-    const messages=[];
-    if(card.fontNeeded) messages.push(fontError||'Reselect your handwriting font or choose Studio script to export your note.');
-    else if(!card.layers.length) messages.push(inside?'Enter a greeting or note, or choose a sign-off icon to export this panel.':'Enter a back message to export this panel.');
-    if(card.missing.length) messages.push('Characters unavailable in this font: '+card.missing.join(' '));
-    if(card.scale<.98) messages.push('Lettering reduced to '+Math.round(card.scale*100)+'% to fit the panel.');
-    byId(panel+'-note').textContent=messages.join(' ');
-    byId(panel+'-note').hidden=!messages.length;
-  }
+  const messages=[];
+  if(card.fontNeeded) messages.push(fontError||'A selected font is unavailable. Import it again or choose another font to export.');
+  else if(!card.layers.length) messages.push(inside?'Add a recipient, greeting, note or sign-off icon to export this panel.':'Enter a back message to export this panel.');
+  if(card.missing.length) messages.push('Characters unavailable in this font: '+card.missing.join(' '));
+  if(card.scale<.98) messages.push('Lettering reduced to '+Math.round(card.scale*100)+'% to fit the panel.');
+  const warning=byId(panel==='front'?'text-note':panel+'-note');
+  warning.textContent=messages.join(' ');
+  warning.hidden=!messages.length;
   byId('count').textContent=card.layers.length+(card.layers.length===1?' pen pass':' pen passes');
   byId('dimension').textContent=state.size+' mm';
   byId('dots').replaceChildren(...card.layers.map(l=>swatch(l.colour)));
@@ -112,8 +112,6 @@ function update(){
     label.querySelector('.dot').style.setProperty('--swatch',colour);
   });
   for(const b of byId('designs').children) b.setAttribute('aria-pressed',String(b.dataset.design===state.design));
-  const note=byId('text-note'); note.hidden=!card.missing.length;
-  note.textContent=card.missing.length?'Shown as ? in this alphabet: '+card.missing.join(' '):'';
   save();
 }
 const exportUrls=[];
@@ -188,9 +186,14 @@ for(const id of Object.keys(panelNames)){
   });
 }
 window.addEventListener('hashchange',()=>{panel=panelFromHash();update();});
-byId('file-trigger').addEventListener('click',()=>byId('font-file').click());
-setupFontPicker(state,face=>{customFont=face;update();});
-for(const id of ['greeting','subtitle','style','size','width','insideGreeting','personalNote','noteSize','backMessage','backPosition']){
+setupFontPicker(state,faces,update,announce);
+byId('recipient-example').addEventListener('click',()=>{
+  const input=byId('recipient');
+  input.value=input.placeholder;
+  state.recipient=input.value;
+  update();input.focus();
+});
+for(const id of ['greeting','subtitle','size','width','recipient','insideGreeting','personalNote','noteSize','backMessage','backPosition']){
   const input=byId(id);
   input.value=state[id];
   if(input.type==='number') input.required=true;

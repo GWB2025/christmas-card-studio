@@ -17,6 +17,10 @@ dialog{border:1px solid #8b9c89;border-radius:8px;padding:0;width:min(435px,calc
 
 .export-all,.pass{text-decoration:none;cursor:pointer}.pass{color:var(--ink)}
 [hidden]{display:none!important}
+.inside-fields,.inside-fields label,.inside-fields select{min-width:0}
+#recipient-example{justify-self:start}
+#font-list{overflow-wrap:anywhere}
+#font-list:empty,#font-status:empty{display:none}
 .panel-switch{display:inline-flex;background:#e6e8dd;padding:3px;border:1px solid #c5cbbc;border-radius:5px;margin:0 0 14px}
 .panel-switch button{padding:7px 15px;background:transparent;color:#485b4d;border-radius:3px;font:600 13px var(--sans)}
 .panel-switch button[aria-pressed=true]{background:var(--forest);color:white}

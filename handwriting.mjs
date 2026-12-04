@@ -51,7 +51,7 @@ function supportedText(text,has){
 export function outlineFace(font){
   const cap=font.tables.os2?.sCapHeight || font.charToGlyph('H').getBoundingBox().y2 || font.unitsPerEm*.7;
   return {
-    name:font.getEnglishName('fontFamily')||'Imported handwriting', kind:'outline',
+    name:font.getEnglishName('fullName')||font.getEnglishName('fontFamily')||'Imported handwriting', kind:'outline',
     line(value,height){
       const {text,missing}=supportedText(value,c=>font.charToGlyphIndex(c)>0);
       const size=height*font.unitsPerEm/cap;

@@ -9,22 +9,26 @@ export const PALETTES = {
   vintage:{name:'Vintage Noël', names:['Ochre','Olive','Mulberry','Walnut'], colours:['#aa783c','#59653d','#963855','#644936']}
 };
 export const DEFAULTS = {design:'baubles', size:152.4, width:0.45, border:true, style:'script', greeting:'Merry Christmas', subtitle:'AND A HAPPY NEW YEAR', colours:PALETTES.classic.colours, insideGreeting:'Wishing you a merry Christmas\nand a happy New Year.', personalNote:'', inkPrint:'none', noteFont:'script', noteSize:5, fontId:'', fontName:'',
-  backMessage:'This card was made with the help of Grandad.', backPosition:'bottom'};
+  backMessage:'This card was made with the help of Grandad.', backPosition:'bottom',
+  recipient:'',recipientFont:'handwriting',subtitleFont:'sans',insideGreetingFont:'sans',backFont:'sans'};
 export const ROLE_NAMES=['Trim','Foliage','Accent','Detail'];
 const numeric=(v,min,max,fallback)=>Number.isFinite(v) && v>=min && v<=max ? v : fallback;
 export function sanitise(input={}) {
   const data = input && typeof input==='object' ? input : {};
   const text=(key,limit)=>typeof data[key]==='string' ? Array.from(data[key]).slice(0,limit).join('') : DEFAULTS[key];
+  const font=(value,fallback)=>typeof value==='string' && (value==='script'||value==='sans'||/^[a-f0-9]{64}$/.test(value))?value:fallback;
   return {
     design:Object.hasOwn(DESIGNS,data.design)?data.design:DEFAULTS.design,
     size:numeric(data.size,100,170,DEFAULTS.size), width:numeric(data.width,.2,1.2,DEFAULTS.width),
     border:typeof data.border==='boolean'?data.border:DEFAULTS.border,
-    style:data.style==='sans'?'sans':'script', greeting:text('greeting',48),subtitle:text('subtitle',54),
+    style:font(data.style,'script'), greeting:text('greeting',48),subtitle:text('subtitle',54),
+    subtitleFont:font(data.subtitleFont,'sans'),insideGreetingFont:font(data.insideGreetingFont,'sans'),backFont:font(data.backFont,'sans'),
+    recipient:text('recipient',120),recipientFont:font(data.recipientFont,'handwriting'),
     insideGreeting:text('insideGreeting',240), personalNote:text('personalNote',500),
     backMessage:text('backMessage',500),
     backPosition:['top','middle','bottom'].includes(data.backPosition)?data.backPosition:DEFAULTS.backPosition,
     inkPrint:typeof data.inkPrint==='string' && Object.hasOwn(PRINTS,data.inkPrint)?data.inkPrint:DEFAULTS.inkPrint,
-    noteFont:data.noteFont==='custom'?'custom':'script', noteSize:numeric(data.noteSize,3,9,DEFAULTS.noteSize),
+    noteFont:data.noteFont==='custom'?font(data.fontId,'custom'):font(data.noteFont,'script'), noteSize:numeric(data.noteSize,3,9,DEFAULTS.noteSize),
     fontId:text('fontId',80), fontName:text('fontName',180),
     colours:Array.isArray(data.colours)&&data.colours.length===4&&data.colours.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)) ? data.colours.map(c=>c.toLowerCase()) : [...DEFAULTS.colours]
   };
@@ -51,6 +55,10 @@ export function strokeLine(text,style,height) {
   const scale=height/662;
   return {paths:paths.map(p=>p.map(([x,y])=>[x*scale,-y*scale])),advance:advance*scale,missing};
 }
+export function resolveFace(id,faces){
+  if(id==='script'||id==='sans') return {line:(value,height)=>strokeLine(value,id,height)};
+  return faces?.get?.(id) || (faces?.line?faces:null);
+}
 export function lettering(text,style,cx,baseline,height,maxWidth,spacing=0) {
   const {paths}=glyphRun(text.trim(),style,spacing);
   if(!paths.length) return [];
@@ -66,7 +74,7 @@ export function colourName(colour) {
   }
   return colour.toUpperCase();
 }
-export function createCard(input) {
+export function createCard(input,faces=null) {
   const s=sanitise(input), buckets=new Map(), factor=s.size/150;
   const add=(role,path)=>{
     const colour=s.colours[role];
@@ -75,11 +83,31 @@ export function createCard(input) {
   };
   DESIGNS[s.design].draw(add);
   if(s.border) border(add);
-  for(const path of lettering(s.greeting,s.style,75,s.subtitle.trim()?119:123,12.5,121)) add(2,path);
-  for(const path of lettering(s.subtitle,'sans',75,s.greeting.trim()?132:120,3.3,119,135)) add(1,path);
+  const missing=new Set();
+  let fontNeeded=false;
+  function addLine(text,font,role,baseline,height,maxWidth,spacing=0){
+    if(!text.trim()) return;
+    if(font==='sans'||font==='script'){
+      for(const c of mapText(text)) if(!fonts[font][c]) missing.add(c);
+      for(const path of lettering(text,font,75,baseline,height,maxWidth,spacing)) add(role,path);
+      return;
+    }
+    const face=resolveFace(font,faces);
+    if(!face){fontNeeded=true;return;}
+    const line=face.line(text.trim(),height);
+    for(const c of line.missing) missing.add(c);
+    if(!line.paths.length) return;
+    let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+    for(const path of line.paths) for(const [x,y] of path){
+      left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+    }
+    const scale=Math.min(1,maxWidth/Math.max(1,right-left),(height*1.35)/Math.max(1,bottom-top));
+    for(const path of line.paths) add(role,path.map(([x,y])=>[75+(x-(left+right)/2)*scale,baseline-height+(y-top)*scale]));
+  }
+  addLine(s.greeting,s.style,2,s.subtitle.trim()?119:123,12.5,121);
+  addLine(s.subtitle,s.subtitleFont,1,s.greeting.trim()?132:120,3.3,119,135);
   const layers=[...new Set(s.colours)].filter(c=>buckets.has(c)).map(colour=>({colour,name:colourName(colour),paths:buckets.get(colour)}));
-  const missing=[...new Set([...mapText(s.greeting).filter(c=>!fonts[s.style][c]),...mapText(s.subtitle).filter(c=>!fonts.sans[c])])];
-  return {layers,missing,size:s.size,width:s.width,design:s.design};
+  return {layers,missing:[...missing],fontNeeded,size:s.size,width:s.width,design:s.design};
 }
 const n=v=>String(Math.round(v*100)/100);
 const pathData=path=>path.map(([x,y],i)=>(i?'L':'M')+n(x)+' '+n(y)).join('');
