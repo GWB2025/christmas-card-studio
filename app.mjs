@@ -1,7 +1,10 @@
-import {createCard, DEFAULTS, DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=9';
-import {createBack, createInside, SUGGESTIONS} from './inside.mjs?v=9';
+import {createCard, DEFAULTS, DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=10';
+import {createBack, createInside, SUGGESTIONS} from './inside.mjs?v=10';
 import {PRINTS} from './prints.mjs';
 import {setupFontPicker} from './font-picker.mjs?v=7';
+
+import {createLeft} from './artwork.mjs?v=10';
+import {setupArtworkPicker} from './artwork-picker.mjs?v=10';
 
 const byId=id=>document.getElementById(id);
 const key='winter-post.card.v1';
@@ -10,8 +13,9 @@ let state=sanitise(DEFAULTS), card;
 try {state=sanitise(JSON.parse(localStorage.getItem(key)));} catch { /* Browsing without persistent storage is supported. */ }
 let statusTimer;
 const faces=new Map();
-const panelNames={front:'Card front',inside:'Inside right',back:'Card back'};
-const panelFromHash=()=>({'#inside':'inside','#back':'back'}[location.hash]||'front');
+let leftArt=null,leftName='';
+const panelNames={front:'Card front','inside-left':'Inside left',inside:'Inside right',back:'Card back'};
+const panelFromHash=()=>({'#inside-left':'inside-left','#inside':'inside','#back':'back'}[location.hash]||'front');
 let panel=panelFromHash();
 function announce(message) {
   clearTimeout(statusTimer);
@@ -57,24 +61,30 @@ function setupPalette(){
 function update(){
   let fontError='';
   const inside=panel==='inside';
-  const draw={front:createCard,inside:createInside,back:createBack}[panel];
+  const left=panel==='inside-left';
+  const draw={front:createCard,'inside-left':()=>createLeft(state,leftArt),inside:createInside,back:createBack}[panel];
   try{card=draw(state,faces);}
   catch(error){
     if(!faces.size) throw error;
     card=draw(state);
     fontError='A selected font could not draw this text. Choose another font to export.';
   }
-  const title={front:DESIGNS[state.design].name,inside:'Inside message',back:'Back message'}[panel];
+  const title={front:DESIGNS[state.design].name,'inside-left':leftName||'Imported artwork',inside:'Inside message',back:'Back message'}[panel];
   for(const id of Object.keys(panelNames)){
     byId(id+'-controls').hidden=id!==panel;
     byId('show-'+id).setAttribute('aria-pressed',String(id===panel));
   }
   byId('art').classList.toggle('inside',inside);
+  byId('art').classList.toggle('inside-left',left);
+  byId('font-library').hidden=left;
+  byId('pen-palette').hidden=left;
+  byId('left-scale-label').textContent=state.leftScale+'%';
   byId('art').style.aspectRatio=card.cardWidth+' / '+card.cardHeight;
   byId('art').innerHTML=renderSVG(card);
   const printLabel=state.inkPrint==='none'?'':'. '+PRINTS[state.inkPrint].label;
   const description={
     front:title+' card. '+state.greeting+' '+state.subtitle,
+    'inside-left':leftName?'Inside left. '+leftName:'Inside left. Blank panel.',
     inside:'Inside right. '+[state.recipient,state.insideGreeting,state.personalNote].filter(Boolean).join(' ')+printLabel,
     back:'Card back. Message at the '+state.backPosition+'. '+state.backMessage
   };
@@ -95,7 +105,7 @@ function update(){
   }
   const messages=[];
   if(card.fontNeeded) messages.push(fontError||'A selected font is unavailable. Import it again or choose another font to export.');
-  else if(!card.layers.length) messages.push(inside?'Add a recipient, greeting, note or sign-off icon to export this panel.':'Enter a back message to export this panel.');
+  else if(!card.layers.length && !left) messages.push(inside?'Add a recipient, greeting, note or sign-off icon to export this panel.':'Enter a back message to export this panel.');
   if(card.missing.length) messages.push('Characters unavailable in this font: '+card.missing.join(' '));
   if(card.scale<.98) messages.push('Lettering reduced to '+Math.round(card.scale*100)+'% to fit the panel.');
   const warning=byId(panel==='front'?'text-note':panel+'-note');
@@ -188,19 +198,20 @@ for(const id of Object.keys(panelNames)){
 }
 window.addEventListener('hashchange',()=>{panel=panelFromHash();update();});
 setupFontPicker(state,faces,update,announce);
+setupArtworkPicker((art,name)=>{leftArt=art;leftName=name;if(panel==='inside-left') update();});
 byId('recipient-example').addEventListener('click',()=>{
   const input=byId('recipient');
   input.value=input.placeholder;
   state.recipient=input.value;
   update();input.focus();
 });
-for(const id of ['greeting','subtitle','cardWidth','cardHeight','width','recipient','insideGreeting','personalNote','noteSize','backMessage','backPosition']){
+for(const id of ['greeting','subtitle','cardWidth','cardHeight','width','recipient','insideGreeting','personalNote','noteSize','leftScale','backMessage','backPosition']){
   const input=byId(id);
   input.value=state[id];
   if(input.type==='number') input.required=true;
   input.addEventListener('input',()=>{
     if(!input.checkValidity()) return;
-    state[id]=input.type==='number'?input.valueAsNumber:id==='noteSize'?Number(input.value):input.value;
+    state[id]=input.type==='number'||input.type==='range'?input.valueAsNumber:id==='noteSize'?Number(input.value):input.value;
     if(id==='insideGreeting') byId('suggestion').value=SUGGESTIONS.some(s=>s.message===input.value)?input.value:'';
     update();
   });

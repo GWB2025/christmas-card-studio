@@ -5,9 +5,9 @@ function distanceToSegment(p,a,b){
   const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));
   return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);
 }
-function flatten(points,out,depth=0){
+export function flatten(points,out,tolerance=.035,depth=0){
   const first=points[0], last=points.at(-1);
-  if(depth===10 || points.slice(1,-1).every(p=>distanceToSegment(p,first,last)<=0.035)){
+  if(depth===10 || points.slice(1,-1).every(p=>distanceToSegment(p,first,last)<=tolerance)){
     out.push(last); return;
   }
   const left=[first],right=[last];
@@ -16,7 +16,7 @@ function flatten(points,out,depth=0){
     row=row.slice(1).map((p,i)=>mid(row[i],p));
     left.push(row[0]);right.unshift(row.at(-1));
   }
-  flatten(left,out,depth+1); flatten(right,out,depth+1);
+  flatten(left,out,tolerance,depth+1); flatten(right,out,tolerance,depth+1);
 }
 function contours(commands,scaleX=1,scaleY=1,offset=0){
   const paths=[]; let path=[];

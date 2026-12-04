@@ -18,6 +18,14 @@ The browser remembers the last card on this device. The static site uses no acco
 
 Serve the repository root with any static server, for example `python3 -m http.server 8000`. Open `http://localhost:8000/`. Run the geometry and export tests with `node --test tests/*.mjs`. GitHub Pages serves the root of the main branch.
 
+## Inside left artwork
+
+Choose **Inside left → Import SVG artwork…** to open a local vector drawing. The studio centres the drawing on the folded panel, keeps its proportions and allows an 8 mm margin at full size. Adjust **Artwork size** for more white space. The preview and exported pen paths use the original solid stroke colours. Shapes with only a fill are outlined in that colour. The browser remembers the imported file. Use the same button to replace it or choose **Remove artwork** to clear the panel.
+
+Paths, basic shapes, groups, transforms and local clones are supported. Convert lettering to paths and flatten effects before import. Bitmap images require vector tracing first. Path normalisation uses [path-data-polyfill](https://github.com/jarek-foksa/path-data-polyfill) under its [MIT licence](vendor/PATH_DATA_LICENSE.txt).
+
+Export the left panel separately. With the open card inside-up and the crease on the right of the artwork, align its outer top-left corner with the drawing origin.
+
 ## Inside greetings and handwriting
 
 Open **Inside right** and enter an optional **To line** at the upper left, or use the “To Mummy and Daddy,” example. It follows the handwritten note’s font and size by default. **Recipient font** lets you choose a different hand. Choose a greeting suggestion or write your own, then add a personal note underneath. All three fields accept new lines. Text wraps within the panel, with a size adjustment for longer messages. The greeting uses the accent pen. The recipient and note use the detail pen. Under **Sign-off icon**, choose **Handprint** or **Thumbprint** to add a small drawing beside the note using the same pen. With an empty note, the print sits centrally below the greeting. Choose **None** to remove it.

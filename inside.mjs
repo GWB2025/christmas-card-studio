@@ -1,4 +1,4 @@
-import {sanitise, resolveFace, colourName} from './studio.mjs?v=9';
+import {sanitise, resolveFace, colourName} from './studio.mjs?v=10';
 import {PRINTS} from './prints.mjs';
 
 export const SUGGESTIONS=[

@@ -8,7 +8,7 @@ export const PALETTES = {
   frost:{name:'Winter frost', names:['Pewter','Arctic teal','Periwinkle','Prussian blue'], colours:['#778897','#277c7b','#656ba2','#22476c']},
   vintage:{name:'Vintage Noël', names:['Ochre','Olive','Mulberry','Walnut'], colours:['#aa783c','#59653d','#963855','#644936']}
 };
-export const DEFAULTS = {design:'baubles', cardWidth:148, cardHeight:146, width:0.45, border:true, style:'script', greeting:'Merry Christmas', subtitle:'AND A HAPPY NEW YEAR', colours:PALETTES.classic.colours, insideGreeting:'Wishing you a merry Christmas\nand a happy New Year.', personalNote:'', inkPrint:'none', noteFont:'script', noteSize:5, fontId:'', fontName:'',
+export const DEFAULTS = {design:'baubles', leftScale:100, cardWidth:148, cardHeight:146, width:0.45, border:true, style:'script', greeting:'Merry Christmas', subtitle:'AND A HAPPY NEW YEAR', colours:PALETTES.classic.colours, insideGreeting:'Wishing you a merry Christmas\nand a happy New Year.', personalNote:'', inkPrint:'none', noteFont:'script', noteSize:5, fontId:'', fontName:'',
   backMessage:'This card was made with the help of Grandad.', backPosition:'bottom',
   recipient:'',recipientFont:'handwriting',subtitleFont:'sans',insideGreetingFont:'sans',backFont:'sans'};
 export const ROLE_NAMES=['Trim','Foliage','Accent','Detail'];
@@ -21,6 +21,7 @@ export function sanitise(input={}) {
   const font=(value,fallback)=>typeof value==='string' && (value==='script'||value==='sans'||/^[a-f0-9]{64}$/.test(value))?value:fallback;
   return {
     design:Object.hasOwn(DESIGNS,data.design)?data.design:DEFAULTS.design,
+    leftScale:numeric(data.leftScale,10,100,DEFAULTS.leftScale),
     cardWidth:numeric(data.cardWidth,100,170,oldSide??DEFAULTS.cardWidth),
     cardHeight:numeric(data.cardHeight,100,170,oldSide??DEFAULTS.cardHeight),
     width:numeric(data.width,.2,1.2,DEFAULTS.width),
@@ -123,5 +124,6 @@ export function renderSVG(card, only=null) {
     return '  <g id="pen-'+(i+1)+'" inkscape:groupmode="layer" inkscape:label="'+label+'" fill="none" stroke="'+layer.colour+'" stroke-width="'+n(card.width)+'" stroke-linecap="round" stroke-linejoin="round">\n'+paths+'\n  </g>';
   }).filter(Boolean);
   const prefix={inside:'Inside right · ',back:'Card back · '}[card.panel]||'';
-  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="'+n(card.cardWidth)+'mm" height="'+n(card.cardHeight)+'mm" viewBox="0 0 '+n(card.cardWidth)+' '+n(card.cardHeight)+'">\n  <title>'+prefix+DESIGNS[card.design].name+'</title>\n'+layers.join('\n')+'\n</svg>\n';
+  const title=card.panel==='inside-left'?'Inside left · Imported artwork':prefix+DESIGNS[card.design].name;
+  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="'+n(card.cardWidth)+'mm" height="'+n(card.cardHeight)+'mm" viewBox="0 0 '+n(card.cardWidth)+' '+n(card.cardHeight)+'">\n  <title>'+title+'</title>\n'+layers.join('\n')+'\n</svg>\n';
 }
