@@ -7,9 +7,9 @@
   <meta name="description" content="Design a Christmas card for a pen plotter. Personalise the artwork and lettering, then export a true-size, colour-separated SVG.">
   <title>Christmas Card Studio · Winter Post</title>
   <link rel="icon" href="./stamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=5">
   <script src="./vendor/opentype.min.js" defer></script>
-  <script type="module" src="./app.mjs?v=4"></script>
+  <script type="module" src="./app.mjs?v=5"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -60,6 +60,7 @@
         <div class="block inside-fields">
           <h3 class="label">Handwritten note</h3>
           <label>Your note below the greeting<textarea id="personalNote" rows="4" maxlength="500" placeholder="With love,&#10;Your name"></textarea></label>
+          <fieldset class="print-picker"><legend>Sign-off icon</legend><div id="print-choices"></div></fieldset>
           <div class="note-options"><label>Handwriting font<select id="noteFont"><option value="script">Studio script</option><option value="custom" disabled>Imported handwriting</option></select></label>
           <label>Size (mm)<select id="noteSize"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label></div>
           <div class="font-actions"><button type="button" class="soft" id="file-trigger">Choose font file…</button>

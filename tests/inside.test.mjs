@@ -66,3 +66,34 @@ test('single-line SVG glyphs keep open strokes, advance widths and descenders',(
   assert.equal(c.layers[0].paths.length,4);
   assert.notDeepEqual(c.layers[0].paths[0][0],c.layers[0].paths[0].at(-1));
 });
+
+test('legacy drafts and unrecognised print choices use no inside icon',()=>{
+  assert.equal(sanitise({}).inkPrint,'none');
+  assert.equal(sanitise({inkPrint:'typo'}).inkPrint,'none');
+  assert.equal(renderSVG(createInside({...DEFAULTS,personalNote:'Love'})),
+    renderSVG(createInside({...DEFAULTS,inkPrint:'none',personalNote:'Love'})));
+});
+
+for(const inkPrint of ['handprint','thumbprint']){
+  test(inkPrint+' can plot alone and shares the note pen when both are present',()=>{
+    const settings={...DEFAULTS,inkPrint,insideGreeting:'',personalNote:''};
+    const stamp=createInside(settings);
+    assert.equal(stamp.layers.length,1);
+    assert.equal(stamp.layers[0].colour,settings.colours[3]);
+    const strokes=stamp.layers[0].paths.length;
+    assert.ok(strokes>=5);
+    for(const size of [100,148,152.4,170]){
+      const card=createInside({...settings,size,insideGreeting:'Happy Christmas!',
+        personalNote:'With a great big Christmas hug for you,\nSam'});
+      assert.equal(card.layers.length,2);
+      const [greeting,signOff]=card.layers;
+      const noteBox=bounds(signOff.paths.slice(0,-strokes)), printBox=bounds(signOff.paths.slice(-strokes));
+      assert.ok(printBox[0]-noteBox[2]>2);
+      assert.ok(bounds(greeting.paths)[3]<Math.min(noteBox[1],printBox[1]));
+      for(const l of card.layers) for(const p of l.paths) for(const xy of p) assert.ok(xy.every(v=>Number.isFinite(v)&&v>size*.04&&v<size*.96));
+      const pass=renderSVG(card,settings.colours[3]);
+      assert.equal((pass.match(/<path /g)||[]).length,signOff.paths.length);
+    }
+    assert.equal(renderSVG(createCard(settings)),renderSVG(createCard(DEFAULTS)));
+  });
+}

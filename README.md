@@ -20,7 +20,7 @@ Serve the repository root with any static server, for example `python3 -m http.s
 
 ## Inside greetings and handwriting
 
-Open **Inside right**, choose a suggestion or type your own greeting, then enter a separate personal note underneath. Both fields accept new lines. Text wraps within the square, with a size adjustment for longer messages. The greeting uses the accent pen and the note uses the detail pen.
+Open **Inside right**, choose a suggestion or type your own greeting, then enter a separate personal note underneath. Both fields accept new lines. Text wraps within the square, with a size adjustment for longer messages. The greeting uses the accent pen and the note uses the detail pen. Under **Sign-off icon**, choose **Handprint** or **Thumbprint** to add a small drawing beside the note using the same pen. With an empty note, the print sits centrally below the greeting. Choose **None** to remove it.
 
 **Studio script** is a built-in single-line hand. **Choose font file…** opens a local TrueType (TTF), OpenType (OTF) or single-line SVG font. **Choose installed font…** is available in browsers that offer local font access. Ordinary desktop fonts plot their contours. A single-line SVG handwriting font plots the original pen strokes. The app remembers the chosen font in this browser’s IndexedDB and stores the text in its local draft. Font parsing uses [opentype.js](https://github.com/opentypejs/opentype.js) under the [MIT licence](vendor/OPENTYPE_LICENSE.txt).
 

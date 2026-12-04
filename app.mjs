@@ -1,5 +1,6 @@
-import {createCard, DEFAULTS, DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=3';
-import {createInside, SUGGESTIONS} from './inside.mjs?v=4';
+import {createCard, DEFAULTS, DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=5';
+import {createInside, SUGGESTIONS} from './inside.mjs?v=5';
+import {PRINTS} from './prints.mjs';
 import {setupFontPicker} from './font-picker.mjs?v=3';
 
 const byId=id=>document.getElementById(id);
@@ -67,12 +68,15 @@ function update(){
   byId('show-inside').setAttribute('aria-pressed',String(inside));
   byId('art').classList.toggle('inside',inside);
   byId('art').innerHTML=renderSVG(card);
-  byId('art').setAttribute('aria-label',inside?'Inside right. '+state.insideGreeting+' '+state.personalNote: title+' card. '+state.greeting+' '+state.subtitle);
+  const printLabel=state.inkPrint==='none'?'':'. '+PRINTS[state.inkPrint].label;
+  byId('art').setAttribute('aria-label',inside?'Inside right. '+state.insideGreeting+' '+state.personalNote+printLabel: title+' card. '+state.greeting+' '+state.subtitle);
   byId('active-title').textContent=title;
   byId('panel-caption').textContent=inside?'Inside right':'Card front';
   byId('open-export').disabled=!card.layers.length||Boolean(card.fontNeeded);
   if(inside){
-    const inkLabels=[['Greeting',state.colours[2]],['Note',state.colours[3]]].map(([role,colour])=>{
+    for(const button of byId('print-choices').children) button.setAttribute('aria-pressed',String(button.value===state.inkPrint));
+    const noteRole=state.inkPrint==='none'?'Note':'Note & icon';
+    const inkLabels=[['Greeting',state.colours[2]],[noteRole,state.colours[3]]].map(([role,colour])=>{
       const label=document.createElement('span');
       label.append(swatch(colour),document.createTextNode(role+' · '+colourName(colour)));
       return label;
@@ -80,7 +84,7 @@ function update(){
     byId('inside-inks').replaceChildren(...inkLabels);
     const messages=[];
     if(card.fontNeeded) messages.push(fontError||'Reselect your handwriting font or choose Studio script to export your note.');
-    else if(!card.layers.length) messages.push('Enter a greeting or note to export this panel.');
+    else if(!card.layers.length) messages.push('Enter a greeting or note, or choose a sign-off icon to export this panel.');
     if(card.missing.length) messages.push('Characters unavailable in this font: '+card.missing.join(' '));
     if(card.scale<.98) messages.push('Lettering reduced to '+Math.round(card.scale*100)+'% to fit the panel.');
     byId('inside-note').textContent=messages.join(' ');
@@ -139,6 +143,25 @@ function openExport(){
   byId('export-dialog').showModal();
 }
 setupLibrary();setupPalette();
+for(const [id,print] of Object.entries(PRINTS)){
+  const button=document.createElement('button');
+  button.type='button';button.value=id;button.className='print-choice';
+  if(print.paths.length){
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox',[-print.width/2-1,-1,print.width+2,print.height+2].join(' '));
+    svg.setAttribute('aria-hidden','true');
+    for(const path of print.paths){
+      const line=document.createElementNS(ns,'polyline');
+      line.setAttribute('points',path.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' '));
+      svg.append(line);
+    }
+    button.append(svg);
+  }
+  button.append(document.createTextNode(print.label));
+  button.addEventListener('click',()=>{state.inkPrint=id;update();});
+  byId('print-choices').append(button);
+}
 for(const {label,message} of SUGGESTIONS) byId('suggestion').add(new Option(label,message));
 byId('suggestion').addEventListener('change',e=>{
   if(!e.target.value) return;

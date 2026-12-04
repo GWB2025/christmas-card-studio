@@ -1,5 +1,6 @@
 import {fonts} from './fonts.mjs';
 import {DESIGNS, border} from './designs.mjs';
+import {PRINTS} from './prints.mjs';
 export {DESIGNS};
 export const PALETTES = {
   classic:{name:'Classic Christmas', names:['Antique gold','Fir green','Cranberry red','Midnight blue'], colours:['#ac8034','#205b43','#b4373d','#305a82']},
@@ -7,7 +8,7 @@ export const PALETTES = {
   frost:{name:'Winter frost', names:['Pewter','Arctic teal','Periwinkle','Prussian blue'], colours:['#778897','#277c7b','#656ba2','#22476c']},
   vintage:{name:'Vintage Noël', names:['Ochre','Olive','Mulberry','Walnut'], colours:['#aa783c','#59653d','#963855','#644936']}
 };
-export const DEFAULTS = {design:'baubles', size:152.4, width:0.45, border:true, style:'script', greeting:'Merry Christmas', subtitle:'AND A HAPPY NEW YEAR', colours:PALETTES.classic.colours, insideGreeting:'Wishing you a merry Christmas\nand a happy New Year.', personalNote:'', noteFont:'script', noteSize:5, fontId:'', fontName:''};
+export const DEFAULTS = {design:'baubles', size:152.4, width:0.45, border:true, style:'script', greeting:'Merry Christmas', subtitle:'AND A HAPPY NEW YEAR', colours:PALETTES.classic.colours, insideGreeting:'Wishing you a merry Christmas\nand a happy New Year.', personalNote:'', inkPrint:'none', noteFont:'script', noteSize:5, fontId:'', fontName:''};
 export const ROLE_NAMES=['Trim','Foliage','Accent','Detail'];
 const numeric=(v,min,max,fallback)=>Number.isFinite(v) && v>=min && v<=max ? v : fallback;
 export function sanitise(input={}) {
@@ -19,6 +20,7 @@ export function sanitise(input={}) {
     border:typeof data.border==='boolean'?data.border:DEFAULTS.border,
     style:data.style==='sans'?'sans':'script', greeting:text('greeting',48),subtitle:text('subtitle',54),
     insideGreeting:text('insideGreeting',240), personalNote:text('personalNote',500),
+    inkPrint:typeof data.inkPrint==='string' && Object.hasOwn(PRINTS,data.inkPrint)?data.inkPrint:DEFAULTS.inkPrint,
     noteFont:data.noteFont==='custom'?'custom':'script', noteSize:numeric(data.noteSize,3,9,DEFAULTS.noteSize),
     fontId:text('fontId',80), fontName:text('fontName',180),
     colours:Array.isArray(data.colours)&&data.colours.length===4&&data.colours.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)) ? data.colours.map(c=>c.toLowerCase()) : [...DEFAULTS.colours]
