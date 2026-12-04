@@ -3,6 +3,7 @@ import {DESIGNS, border} from './designs.mjs';
 export {DESIGNS};
 export const PALETTES = {
   classic:{name:'Classic Christmas', names:['Antique gold','Fir green','Cranberry red','Midnight blue'], colours:['#ac8034','#205b43','#b4373d','#305a82']},
+  three:{name:'Three pens · red, green & blue', names:['Midnight blue','Fir green','Cranberry red','Midnight blue'], colours:['#305a82','#205b43','#b4373d','#305a82']},
   frost:{name:'Winter frost', names:['Pewter','Arctic teal','Periwinkle','Prussian blue'], colours:['#778897','#277c7b','#656ba2','#22476c']},
   vintage:{name:'Vintage Noël', names:['Ochre','Olive','Mulberry','Walnut'], colours:['#aa783c','#59653d','#963855','#644936']}
 };

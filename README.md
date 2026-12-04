@@ -2,7 +2,7 @@
 
 [Open the Winter Post workbench](https://gwb2025.github.io/christmas-card-studio/)
 
-Design a Christmas card front for a pen plotter. Choose Heirloom baubles, Woodland wreath, Alpine village or Nordic snowflake, edit two lines of stroke lettering and choose a pen for each of the four colour roles. Matching colours share a single pen pass.
+Design a Christmas card front for a pen plotter. Choose Heirloom baubles, Woodland wreath, Alpine village or Nordic snowflake, edit two lines of stroke lettering and choose a pen for each of the four colour roles. Choose **Three pens · red, green & blue** for a three-pen plot, or **Classic Christmas** to add gold. Matching colours share a single pen pass.
 
 The card starts at 152.4 × 152.4 mm, the nominal folded size of a 6-inch square card. Measure the folded blank and adjust the side under **Card & pen settings**. The preview pen width represents the physical pen. The SVG contains only stroked paths with rounded joins. Each pen has a named Inkscape layer. Separate pass files have the same origin and page dimensions as the complete card. Preview guides do not export.
 

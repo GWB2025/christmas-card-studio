@@ -14,3 +14,5 @@ dialog{border:1px solid #8b9c89;border-radius:8px;padding:0;width:min(435px,calc
 @media(max-width:460px){.mast-inner,main,footer{width:92%}nav .current{display:none}.hero{align-items:flex-start;flex-wrap:wrap;gap:12px}.hero p{max-width:290px}.hero h1{font-size:34px}.primary{font-size:13px;padding:9px 12px}.mat{padding-inline:27px}.paper-wrap{width:100%}.ink-count{font-size:11px}.caption h3{font-size:21px}.fields{grid-template-columns:1fr}footer{font-size:11px}.panel-head,.caption{padding-inline:14px}}
 
 #export-result:not(:empty){background:#e4edde;padding:7px 10px;font-size:13px}#export-result:empty{display:none}
+
+.export-all,.pass{text-decoration:none;cursor:pointer}.pass{color:var(--ink)}

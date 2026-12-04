@@ -56,3 +56,7 @@ test('damaged drafts fall back to usable settings and unsupported characters are
   assert.ok(createCard(s).missing.includes('🎅'));
   assert.doesNotMatch(renderSVG(createCard(s)), /<hi>|🎅|NaN|undefined/);
 });
+test('the three-pen Christmas preset exports precisely red, green and blue', () => {
+  const card = createCard({...DEFAULTS, colours:PALETTES.three.colours});
+  assert.deepEqual(new Set(card.layers.map(l=>l.colour)),new Set(DEFAULTS.colours.slice(1)));
+});

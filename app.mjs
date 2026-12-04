@@ -68,18 +68,19 @@ function update(){
   note.textContent=card.missing.length?'Shown as ? in this alphabet: '+card.missing.join(' '):'';
   save();
 }
-function download(colour){
-  const layer=card.layers.find(l=>l.colour===colour);
+const exportUrls=[];
+function prepareDownload(link,layer=null){
   const part=layer?'pen-'+(card.layers.indexOf(layer)+1)+'-'+layer.name.replace('#','').replaceAll(' ','-').toLowerCase():'all-pens';
-  const link=document.createElement('a');
-  const url=URL.createObjectURL(new Blob([renderSVG(card,colour)],{type:'image/svg+xml;charset=utf-8'}));
-  link.href=url; link.download='winter-post-'+state.design+'-'+card.size+'mm-'+part+'.svg';
-  document.body.append(link); link.click(); link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-  const message=layer?layer.name+' SVG downloaded':'Complete card SVG downloaded';
-  // Dialogs are in the top layer, so give feedback inside the open dialog as well.
-  byId('export-result').textContent=message;
-  announce(message);
+  const data=renderSVG(card,layer?.colour);
+  const url=URL.createObjectURL(new Blob([data],{type:'image/svg+xml;charset=utf-8'}));
+  exportUrls.push(url);
+  link.href=url;
+  link.download='winter-post-'+state.design+'-'+card.size+'mm-'+part+'.svg';
+  link.onclick=()=>{
+    const message='Download requested · '+(layer?layer.name:'Complete card');
+    byId('export-result').textContent=message;
+    announce(message);
+  };
 }
 function openExport(){
   for(const id of ['size','width']){
@@ -88,15 +89,17 @@ function openExport(){
       input.closest('details').open=true; input.reportValidity(); input.focus(); return;
     }
   }
+  for(const url of exportUrls.splice(0)) URL.revokeObjectURL(url);
+  prepareDownload(byId('whole'));
   byId('export-result').textContent='';
   byId('export-spec').textContent=DESIGNS[state.design].name+' · '+card.size+' × '+card.size+' mm';
   const list=byId('passes');list.replaceChildren();
   card.layers.forEach((layer,i)=>{
-    const button=document.createElement('button'), number=document.createElement('span');
+    const button=document.createElement('a'), number=document.createElement('span');
     number.className='pass-num'; number.textContent=String(i+1).padStart(2,'0');
     button.className='pass'; button.setAttribute('aria-label','Download '+layer.name+' pen pass');
     button.append(number,swatch(layer.colour),document.createTextNode(layer.name));button.insertAdjacentHTML('beforeend',icon('download'));
-    button.addEventListener('click',()=>download(layer.colour));list.append(button);
+    prepareDownload(button,layer);list.append(button);
   });
   byId('export-dialog').showModal();
 }
@@ -116,7 +119,6 @@ byId('guides').addEventListener('click',()=>{
   byId('guides').setAttribute('aria-pressed',String(byId('art').classList.toggle('guided')));
 });
 byId('open-export').addEventListener('click',openExport);
-byId('whole').addEventListener('click',()=>download(null));
 document.querySelector('.guide-trigger').addEventListener('click',()=>byId('guide-dialog').showModal());
 for(const dialog of document.querySelectorAll('dialog')){
   dialog.querySelector('.close').addEventListener('click',()=>dialog.close());
