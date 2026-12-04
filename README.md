@@ -17,3 +17,11 @@ The browser remembers the last card on this device. The static site uses no acco
 ## Development
 
 Serve the repository root with any static server, for example `python3 -m http.server 8000`. Open `http://localhost:8000/`. Run the geometry and export tests with `node --test tests/*.mjs`. GitHub Pages serves the root of the main branch.
+
+## Inside greetings and handwriting
+
+Open **Inside right**, choose a suggestion or type your own greeting, then enter a separate personal note underneath. Both fields accept new lines. Text wraps within the square, with a size adjustment for longer messages. The greeting uses the accent pen and the note uses the detail pen.
+
+**Studio script** is a built-in single-line hand. **Choose font file…** opens a local TrueType (TTF), OpenType (OTF) or single-line SVG font. **Choose installed font…** is available in browsers that offer local font access. Ordinary desktop fonts plot their contours. A single-line SVG handwriting font plots the original pen strokes. The app remembers the chosen font in this browser’s IndexedDB and stores the text in its local draft. Font parsing uses [opentype.js](https://github.com/opentypejs/opentype.js) under the [MIT licence](vendor/OPENTYPE_LICENSE.txt).
+
+Export the front and inside as separate square SVGs. With the card open and its inside facing up, align the top of the crease with the drawing origin and the inside right panel on the same square carrier position used for the front. Keep the opposite panel clear of the carriage, or plot the message onto a separate insert.

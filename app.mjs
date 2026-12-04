@@ -1,11 +1,14 @@
-import {createCard, DEFAULTS, DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=2';
+import {createCard, DEFAULTS, DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=3';
+import {createInside, SUGGESTIONS} from './inside.mjs?v=3';
+import {setupFontPicker} from './font-picker.mjs?v=3';
 
 const byId=id=>document.getElementById(id);
 const key='winter-post.card.v1';
 const icon=name=>'<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 let state=sanitise(DEFAULTS), card;
 try {state=sanitise(JSON.parse(localStorage.getItem(key)));} catch { /* Browsing without persistent storage is supported. */ }
-let statusTimer;
+let statusTimer, customFont=null;
+let inside=location.hash==='#inside';
 function announce(message) {
   clearTimeout(statusTimer);
   byId('status').textContent=message;
@@ -48,10 +51,41 @@ function setupPalette(){
   });
 }
 function update(){
-  card=createCard(state);
+  let fontError='';
+  if(inside){
+    try {card=createInside(state,customFont);}
+    catch(error){
+      if(state.noteFont!=='custom'||!customFont) throw error;
+      card=createInside(state,null);
+      fontError='This font could not draw the note. Choose another font or Studio script.';
+    }
+  }else card=createCard(state);
+  const title=inside?'Inside message':DESIGNS[state.design].name;
+  byId('front-controls').hidden=inside;
+  byId('inside-controls').hidden=!inside;
+  byId('show-front').setAttribute('aria-pressed',String(!inside));
+  byId('show-inside').setAttribute('aria-pressed',String(inside));
+  byId('art').classList.toggle('inside',inside);
   byId('art').innerHTML=renderSVG(card);
-  byId('art').setAttribute('aria-label',DESIGNS[state.design].name+' card. '+state.greeting+' '+state.subtitle);
-  byId('active-title').textContent=DESIGNS[state.design].name;
+  byId('art').setAttribute('aria-label',inside?'Inside right. '+state.insideGreeting+' '+state.personalNote: title+' card. '+state.greeting+' '+state.subtitle);
+  byId('active-title').textContent=title;
+  byId('panel-caption').textContent=inside?'Inside right':'Card front';
+  byId('open-export').disabled=!card.layers.length||Boolean(card.fontNeeded);
+  if(inside){
+    const inkLabels=[['Greeting',state.colours[2]],['Note',state.colours[3]]].map(([role,colour])=>{
+      const label=document.createElement('span');
+      label.append(swatch(colour),document.createTextNode(role+' · '+colourName(colour)));
+      return label;
+    });
+    byId('inside-inks').replaceChildren(...inkLabels);
+    const messages=[];
+    if(card.fontNeeded) messages.push(fontError||'Reselect your handwriting font or choose Studio script to export your note.');
+    else if(!card.layers.length) messages.push('Enter a greeting or note to export this panel.');
+    if(card.missing.length) messages.push('Characters unavailable in this font: '+card.missing.join(' '));
+    if(card.scale<.98) messages.push('Lettering reduced to '+Math.round(card.scale*100)+'% to fit the panel.');
+    byId('inside-note').textContent=messages.join(' ');
+    byId('inside-note').hidden=!messages.length;
+  }
   byId('count').textContent=card.layers.length+(card.layers.length===1?' pen pass':' pen passes');
   byId('dimension').textContent=state.size+' mm';
   byId('dots').replaceChildren(...card.layers.map(l=>swatch(l.colour)));
@@ -75,9 +109,9 @@ function prepareDownload(link,layer=null){
   const url=URL.createObjectURL(new Blob([data],{type:'image/svg+xml;charset=utf-8'}));
   exportUrls.push(url);
   link.href=url;
-  link.download='winter-post-'+state.design+'-'+card.size+'mm-'+part+'.svg';
+  link.download='winter-post-'+state.design+(inside?'-inside-':'-')+card.size+'mm-'+part+'.svg';
   link.onclick=()=>{
-    const message='Download requested · '+(layer?layer.name:'Complete card');
+    const message='Download requested · '+(layer?layer.name:(inside?'Inside right':'Card front'));
     byId('export-result').textContent=message;
     announce(message);
   };
@@ -92,7 +126,8 @@ function openExport(){
   for(const url of exportUrls.splice(0)) URL.revokeObjectURL(url);
   prepareDownload(byId('whole'));
   byId('export-result').textContent='';
-  byId('export-spec').textContent=DESIGNS[state.design].name+' · '+card.size+' × '+card.size+' mm';
+  byId('export-panel-name').textContent=inside?'Inside right · all pens':'Card front · all pens';
+  byId('export-spec').textContent=(inside?'Inside right':DESIGNS[state.design].name)+' · '+card.size+' × '+card.size+' mm';
   const list=byId('passes');list.replaceChildren();
   card.layers.forEach((layer,i)=>{
     const button=document.createElement('a'), number=document.createElement('span');
@@ -104,15 +139,35 @@ function openExport(){
   byId('export-dialog').showModal();
 }
 setupLibrary();setupPalette();
-for(const id of ['greeting','subtitle','style','size','width']){
+for(const {label,message} of SUGGESTIONS) byId('suggestion').add(new Option(label,message));
+byId('suggestion').addEventListener('change',e=>{
+  if(!e.target.value) return;
+  state.insideGreeting=e.target.value;
+  byId('insideGreeting').value=e.target.value;
+  update();
+});
+function selectPanel(value){
+  inside=value;
+  history.replaceState(null,'',inside?'#inside':'#workbench');
+  update();
+}
+byId('show-front').addEventListener('click',()=>selectPanel(false));
+byId('show-inside').addEventListener('click',()=>selectPanel(true));
+window.addEventListener('hashchange',()=>{inside=location.hash==='#inside';update();});
+byId('file-trigger').addEventListener('click',()=>byId('font-file').click());
+setupFontPicker(state,face=>{customFont=face;update();});
+for(const id of ['greeting','subtitle','style','size','width','insideGreeting','personalNote','noteSize']){
   const input=byId(id);
   input.value=state[id];
   if(input.type==='number') input.required=true;
   input.addEventListener('input',()=>{
     if(!input.checkValidity()) return;
-    state[id]=input.type==='number'?input.valueAsNumber:input.value;update();
+    state[id]=input.type==='number'?input.valueAsNumber:id==='noteSize'?Number(input.value):input.value;
+    if(id==='insideGreeting') byId('suggestion').value=SUGGESTIONS.some(s=>s.message===input.value)?input.value:'';
+    update();
   });
 }
+byId('suggestion').value=SUGGESTIONS.some(s=>s.message===state.insideGreeting)?state.insideGreeting:'';
 byId('border').checked=state.border;
 byId('border').addEventListener('change',event=>{state.border=event.target.checked;update();});
 byId('guides').addEventListener('click',()=>{

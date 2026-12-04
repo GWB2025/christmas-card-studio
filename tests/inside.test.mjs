@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DEFAULTS, sanitise, createCard, renderSVG} from '../studio.mjs';
+import {createInside, SUGGESTIONS} from '../inside.mjs';
+import {outlineFace, strokeFace} from '../handwriting.mjs';
+import opentype from '../vendor/opentype.min.js';
+
+function bounds(paths) {
+  const points=paths.flat();
+  return [Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),
+    Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))];
+}
+test('existing front drafts gain independent inside text',()=>{
+  const old=sanitise({greeting:'For you',size:148});
+  assert.ok(old.insideGreeting);
+  assert.equal(old.personalNote,'');
+  assert.equal(renderSVG(createCard(old)),renderSVG(createCard({...old,personalNote:'HI'})));
+  assert.equal(sanitise({insideGreeting:''}).insideGreeting,'');
+});
+test('suggestions leave space for a separate note below, including after wrapping',()=>{
+  assert.ok(SUGGESTIONS.length>=5);
+  for(const {message} of SUGGESTIONS){
+    const c=createInside({...DEFAULTS,size:148,insideGreeting:message,personalNote:'We loved seeing you in the summer.\n\nWith love,\nGordon'});
+    assert.equal(c.layers.length,2);
+    const [a,b]=c.layers.map(l=>bounds(l.paths));
+    assert.ok(a[3]+3<b[1]);
+    for(const xy of [a,b]) assert.ok(xy.every(v=>v>7 && v<141));
+    assert.match(renderSVG(c),/<title>Inside right/);
+    assert.doesNotMatch(renderSVG(c),/<text\b|<image\b|NaN/);
+    for(const l of c.layers) assert.ok(renderSVG(c).includes(renderSVG(c,l.colour).match(/<g\b[\s\S]*?<\/g>/)[0]));
+  }
+});
+test('long lines and deliberate line breaks fit a square panel',()=>{
+  for(const size of [100,152.4,170]){
+    const c=createInside({...DEFAULTS,size,insideGreeting:'Happy Christmas',personalNote:'W'.repeat(70)+'\n\n'+'A long message for the family. '.repeat(9)});
+    for(const l of c.layers) for(const path of l.paths) for(const p of path) assert.ok(p.every(v=>v>0.05*size && v<0.95*size));
+  }
+});
+test('blank inside, note only, missing characters and single-pen exports',()=>{
+  assert.equal(createInside({...DEFAULTS,insideGreeting:' ',personalNote:''}).layers.length,0);
+  assert.equal(createInside({...DEFAULTS,insideGreeting:'',personalNote:'Love'}).layers.length,1);
+  const mono=createInside({...DEFAULTS,colours:Array(4).fill('#334455'),personalNote:'Hi 🎄'});
+  assert.equal(mono.layers.length,1);
+  assert.ok(mono.missing.includes('🎄'));
+});
+test('an unavailable imported font cannot silently substitute a different note',()=>{
+  const s={...DEFAULTS,noteFont:'custom',personalNote:'Love'};
+  const c=createInside(s);
+  assert.ok(c.fontNeeded);
+  assert.equal(c.layers.length,1);
+});
+test('TrueType/OpenType paths retain curves, counters and separate contours',()=>{
+  const p=new opentype.Path(); p.moveTo(0,0);p.quadTo(250,1000,500,0);p.lineTo(0,0);p.close();p.moveTo(160,90);p.curveTo(180,200,320,220,340,90);p.close();
+  const blank=new opentype.Glyph({name:'.notdef',advanceWidth:500,path:new opentype.Path()});
+  const a=new opentype.Glyph({name:'A',unicode:65,advanceWidth:560,path:p});
+  const f=new opentype.Font({familyName:'Test pen',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs:[blank,a]});
+  const face=outlineFace(opentype.parse(f.toArrayBuffer()));
+  const c=createInside({...DEFAULTS,insideGreeting:'',noteFont:'custom',personalNote:'AA'},face);
+  assert.equal(c.layers[0].paths.length,4);
+  assert.ok(c.layers[0].paths.every(p=>p.length>4));
+  assert.equal(c.fontNeeded,false);
+});
+test('single-line SVG glyphs keep open strokes, advance widths and descenders',()=>{
+  const face=strokeFace({units:1000,cap:650,advance:480,glyphs:[{char:'g',advance:500,d:'M0 350 Q250 650 430 300 L380 -180 M50 0 L250 90'}]},opentype);
+  const c=createInside({...DEFAULTS,insideGreeting:'',noteFont:'custom',personalNote:'gg'},face);
+  assert.equal(c.layers[0].paths.length,4);
+  assert.notDeepEqual(c.layers[0].paths[0][0],c.layers[0].paths[0].at(-1));
+});
