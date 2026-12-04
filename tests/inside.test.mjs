@@ -20,7 +20,7 @@ test('existing front drafts gain independent inside text',()=>{
 test('suggestions leave space for a separate note below, including after wrapping',()=>{
   assert.ok(SUGGESTIONS.length>=5);
   for(const {message} of SUGGESTIONS){
-    const c=createInside({...DEFAULTS,size:148,insideGreeting:message,personalNote:'We loved seeing you in the summer.\n\nWith love,\nGordon'});
+    const c=createInside({...DEFAULTS,cardWidth:148,cardHeight:148,insideGreeting:message,personalNote:'We loved seeing you in the summer.\n\nWith love,\nGordon'});
     assert.equal(c.layers.length,2);
     const [a,b]=c.layers.map(l=>bounds(l.paths));
     assert.ok(a[3]+3<b[1]);
@@ -32,7 +32,7 @@ test('suggestions leave space for a separate note below, including after wrappin
 });
 test('long lines and deliberate line breaks fit a square panel',()=>{
   for(const size of [100,152.4,170]){
-    const c=createInside({...DEFAULTS,size,insideGreeting:'Happy Christmas',personalNote:'W'.repeat(70)+'\n\n'+'A long message for the family. '.repeat(9)});
+    const c=createInside({...DEFAULTS,cardWidth:size,cardHeight:size,insideGreeting:'Happy Christmas',personalNote:'W'.repeat(70)+'\n\n'+'A long message for the family. '.repeat(9)});
     for(const l of c.layers) for(const path of l.paths) for(const p of path) assert.ok(p.every(v=>v>0.05*size && v<0.95*size));
   }
 });
@@ -83,7 +83,7 @@ for(const inkPrint of ['handprint','thumbprint']){
     const strokes=stamp.layers[0].paths.length;
     assert.ok(strokes>=5);
     for(const size of [100,148,152.4,170]){
-      const card=createInside({...settings,size,insideGreeting:'Happy Christmas!',
+      const card=createInside({...settings,cardWidth:size,cardHeight:size,insideGreeting:'Happy Christmas!',
         personalNote:'With a great big Christmas hug for you,\nSam'});
       assert.equal(card.layers.length,2);
       const [greeting,signOff]=card.layers;

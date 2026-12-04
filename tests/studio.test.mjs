@@ -5,7 +5,7 @@ import {DEFAULTS, DESIGNS, PALETTES, createCard, renderSVG, sanitise, lettering}
 test('each design produces four usable colour passes inside the measured panel', () => {
   for (const design of Object.keys(DESIGNS)) {
     for (const size of [100, 148, 152.4, 170]) {
-      const card = createCard({...DEFAULTS, design, size});
+      const card = createCard({...DEFAULTS, design, cardWidth:size,cardHeight:size});
       assert.equal(card.layers.length, 4);
       for (const layer of card.layers) {
         assert.ok(layer.paths.length > 0);
@@ -20,7 +20,7 @@ test('each design produces four usable colour passes inside the measured panel',
   }
 });
 test('single-pen exports preserve geometry, physical page and registration', () => {
-  const card = createCard({...DEFAULTS, size:148});
+  const card = createCard({...DEFAULTS, cardWidth:148,cardHeight:148});
   const all = renderSVG(card);
   assert.match(all, /width="148mm" height="148mm" viewBox="0 0 148 148"/);
   assert.doesNotMatch(all, /<(rect|text|image|use|line|circle|polyline)\b/);
@@ -50,7 +50,8 @@ test('lettering supports cases and punctuation, both lines may be left empty', (
 });
 test('damaged drafts fall back to usable settings and unsupported characters are reported', () => {
   const s = sanitise({design:'wrong', size:'bad', width:0, colours:[], greeting:'<hi>🎅'});
-  assert.equal(s.size,DEFAULTS.size);
+  assert.equal(s.cardWidth,DEFAULTS.cardWidth);
+  assert.equal(s.cardHeight,DEFAULTS.cardHeight);
   assert.equal(s.design,DEFAULTS.design);
   assert.deepEqual(s.colours,DEFAULTS.colours);
   assert.ok(createCard(s).missing.includes('🎅'));
@@ -65,7 +66,7 @@ test('tree, toys and snowman artwork leave the front lettering clear and retain 
   const signatures=new Set();
   for(const design of ['parcels','toys','snowman']){
     assert.ok(Object.hasOwn(DESIGNS,design),'Missing design: '+design);
-    const bare={...DEFAULTS,design,size:150,border:false,greeting:'',subtitle:''};
+    const bare={...DEFAULTS,design,cardWidth:150,cardHeight:150,border:false,greeting:'',subtitle:''};
     const card=createCard(bare);
     const paths=card.layers.flatMap(l=>l.paths);
     assert.equal(card.layers.length,4);

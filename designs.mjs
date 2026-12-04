@@ -342,10 +342,10 @@ export const DESIGNS={
   toys:{name:'Toybox express', draw:toyTrain},
   snowman:{name:'Snowman and robin', draw:snowman}
 };
-export function border(draw) {
-  const low=7.2,high=150-low;
-  draw(GOLD,[[low+3,low],[high-3,low],[high,low+3],[high,high-3],[high-3,high],[low+3,high],[low,high-3],[low,low+3],[low+3,low]]);
-  for(const x of [low,high]) for(const y of [low,high]){
+export function border(draw,width=150,height=150) {
+  const low=7.2,right=width-low,bottom=height-low;
+  draw(GOLD,[[low+3,low],[right-3,low],[right,low+3],[right,bottom-3],[right-3,bottom],[low+3,bottom],[low,bottom-3],[low,low+3],[low+3,low]]);
+  for(const x of [low,right]) for(const y of [low,bottom]){
     const sx=x===low?1:-1, sy=y===low?1:-1;
     draw(GOLD,[[x+sx*1.6,y+sy*8],[x+sx*1.6,y+sy*3.7],[x+sx*3.7,y+sy*1.6],[x+sx*8,y+sy*1.6]]);
   }

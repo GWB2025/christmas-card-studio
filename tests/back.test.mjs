@@ -24,7 +24,7 @@ test('an existing draft receives an editable bottom credit',()=>{
 
 test('the same strokes move as a block between top, middle and bottom',()=>{
   for(const size of [100,148,152.4,170]){
-    const placements=['top','middle','bottom'].map(backPosition=>createBack({backPosition,size,backMessage:'Made with love\nby Sam and Grandad.'}));
+    const placements=['top','middle','bottom'].map(backPosition=>createBack({backPosition,cardWidth:size,cardHeight:size,backMessage:'Made with love\nby Sam and Grandad.'}));
     const [top,middle,bottom]=placements.map(bounds);
     near(top.top,12);
     near((middle.top+middle.bottom)/2,size/2);

@@ -1,4 +1,4 @@
-import {sanitise, resolveFace, colourName} from './studio.mjs?v=8';
+import {sanitise, resolveFace, colourName} from './studio.mjs?v=9';
 import {PRINTS} from './prints.mjs';
 
 export const SUGGESTIONS=[
@@ -64,25 +64,26 @@ function layoutBlock(value,face,height,centred,maxWidth=120){
   return {paths:paths.map(p=>p.map(([x,y])=>[x,y-box.top])),missing,height:box.bottom-box.top,width};
 }
 export function createBack(input,faces=null){
-  const s=sanitise(input), inset=12, available=s.size-2*inset;
+  const s=sanitise(input), inset=12;
   const face=resolveFace(s.backFont,faces);
-  const block=face && layoutBlock(s.backMessage,face,3.6,true,available);
-  const card={panel:'back',design:s.design,size:s.size,width:s.width,layers:[],scale:1,missing:[],fontNeeded:!face && Boolean(s.backMessage.trim())};
+  const block=face && layoutBlock(s.backMessage,face,3.6,true,s.cardWidth-2*inset);
+  const card={panel:'back',design:s.design,cardWidth:s.cardWidth,cardHeight:s.cardHeight,width:s.width,layers:[],scale:1,missing:[],fontNeeded:!face && Boolean(s.backMessage.trim())};
   if(!block) return card;
   card.missing=[...block.missing];
   if(!block.paths.length) return card;
-  card.scale=Math.min(1,available/Math.max(1,block.height));
+  card.scale=Math.min(1,(s.cardHeight-2*inset)/Math.max(1,block.height));
   const height=block.height*card.scale;
-  const top={top:inset,middle:(s.size-height)/2,bottom:s.size-inset-height}[s.backPosition];
-  const paths=block.paths.map(path=>path.map(([x,y])=>[s.size/2+x*card.scale,top+y*card.scale]));
+  const top={top:inset,middle:(s.cardHeight-height)/2,bottom:s.cardHeight-inset-height}[s.backPosition];
+  const paths=block.paths.map(path=>path.map(([x,y])=>[s.cardWidth/2+x*card.scale,top+y*card.scale]));
   const colour=s.colours[3];
   card.layers.push({colour,name:colourName(colour),paths});
   return card;
 }
 export function createInside(input,faces=null){
-  const s=sanitise(input), mm=s.size/150;
+  const s=sanitise(input), mm=Math.min(s.cardWidth,s.cardHeight)/150;
+  const pageHeight=s.cardHeight/mm, centre=s.cardWidth/(2*mm), textWidth=2*centre-30;
   let fontNeeded=false;
-  function textBlock(text,font,height,centred,width){
+  function textBlock(text,font,height,centred,width=textWidth){
     const face=resolveFace(font,faces);
     if(face) return layoutBlock(text,face,height/mm,centred,width);
     if(text.trim()) fontNeeded=true;
@@ -92,7 +93,7 @@ export function createInside(input,faces=null){
   const greeting=textBlock(s.insideGreeting,s.insideGreetingFont,5.5,true);
   const print=PRINTS[s.inkPrint];
   const printGap=print.width?6:0;
-  const note=textBlock(s.personalNote,s.noteFont,s.noteSize,false,120-print.width-printGap);
+  const note=textBlock(s.personalNote,s.noteFont,s.noteSize,false,textWidth-print.width-printGap);
   const space=note?.paths.length?printGap:0;
   const rowHeight=Math.max(note?.height||0,print.height);
   const rowWidth=(note?.width||0)+space+print.width;
@@ -100,10 +101,10 @@ export function createInside(input,faces=null){
   const rowTop=(greeting?.height||0)+gap;
   const total=rowTop+rowHeight;
   const lead=recipient?.paths.length?recipient.height+(total?10:0):0;
-  const scale=Math.min(1,122/Math.max(1,total+lead),120/Math.max(1,greeting?.width||0,rowWidth,recipient?.width||0));
-  const start=Math.max((150-total*scale)/2,14+lead*scale);
+  const scale=Math.min(1,(pageHeight-28)/Math.max(1,total+lead),textWidth/Math.max(1,greeting?.width||0,rowWidth,recipient?.width||0));
+  const start=Math.max((pageHeight-total*scale)/2,14+lead*scale);
   const buckets=new Map(),missing=new Set();
-  function add(block,position,colour,centreX=75){
+  function add(block,position,colour,centreX=centre){
     if(!block) return;
     for(const c of block.missing||[]) missing.add(c);
     if(!block.paths.length) return;
@@ -113,8 +114,8 @@ export function createInside(input,faces=null){
   }
   add(greeting,start,s.colours[2]);
   add(recipient,14,s.colours[3],15+(recipient?.width||0)*scale/2);
-  add(note,start+(rowTop+(rowHeight-(note?.height||0))/2)*scale,s.colours[3],75-(space+print.width)*scale/2);
-  add(print,start+(rowTop+(rowHeight-print.height)/2)*scale,s.colours[3],75+((note?.width||0)+space)*scale/2);
+  add(note,start+(rowTop+(rowHeight-(note?.height||0))/2)*scale,s.colours[3],centre-(space+print.width)*scale/2);
+  add(print,start+(rowTop+(rowHeight-print.height)/2)*scale,s.colours[3],centre+((note?.width||0)+space)*scale/2);
   const layers=[...buckets].map(([colour,paths])=>({colour,name:colourName(colour),paths}));
-  return {panel:'inside',design:s.design,width:s.width,size:s.size,layers,missing:[...missing],fontNeeded,scale};
+  return {panel:'inside',design:s.design,width:s.width,cardWidth:s.cardWidth,cardHeight:s.cardHeight,layers,missing:[...missing],fontNeeded,scale};
 }

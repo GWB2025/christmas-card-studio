@@ -4,12 +4,12 @@
 
 Design a Christmas card front for a pen plotter. Choose from seven designs, including Parcels under the tree, Toybox express and Snowman and robin. Edit two lines of stroke lettering and choose a pen for each of the four colour roles. Choose **Three pens · red, green & blue** for a three-pen plot, or **Classic Christmas** to add gold. Matching colours share a single pen pass.
 
-The card starts at 152.4 × 152.4 mm, the nominal folded size of a 6-inch square card. Measure the folded blank and adjust the side under **Card & pen settings**. The preview pen width represents the physical pen. The SVG contains only stroked paths with rounded joins. Each pen has a named Inkscape layer. Separate pass files have the same origin and page dimensions as the complete card. Preview guides do not export.
+The card starts at 148 mm wide × 146 mm high, the measured folded size of the Craft UK stock. For another blank, adjust the folded width and height under **Card & pen settings**. The preview pen width represents the physical pen. The SVG contains only stroked paths with rounded joins. Each pen has a named Inkscape layer. Separate pass files have the same origin and page dimensions as the complete card. Preview guides do not export.
 
 ## Plot with SVG Plotter
 
 1. Secure the blank front-up on the carrier, with the fold on the left. Align the top-left corner with the drawing origin. Check pen lift with the stock in place.
-2. Choose **Export SVG → Card front · all pens**. Load the file in SVG Plotter, select a custom square page matching the blank and choose **Keep original size and position**, with zero rotation.
+2. Choose **Export SVG → Card front · all pens**. Load the file in SVG Plotter, select a custom page matching the folded width and height and choose **Keep original size and position**, with zero rotation.
 3. Use the stroke colours for pen changes. For manual runs, download the individual pen passes. Keep the card, placement and origin fixed through the last pass. Proof on scrap first.
 
 The browser remembers the last card on this device. The static site uses no account, remote fonts or build step. All artwork is generated locally. The two Hershey lettering alphabets are credited in [FONT-NOTICE.txt](FONT-NOTICE.txt).
@@ -20,11 +20,11 @@ Serve the repository root with any static server, for example `python3 -m http.s
 
 ## Inside greetings and handwriting
 
-Open **Inside right** and enter an optional **To line** at the upper left, or use the “To Mummy and Daddy,” example. It follows the handwritten note’s font and size by default. **Recipient font** lets you choose a different hand. Choose a greeting suggestion or write your own, then add a personal note underneath. All three fields accept new lines. Text wraps within the square, with a size adjustment for longer messages. The greeting uses the accent pen. The recipient and note use the detail pen. Under **Sign-off icon**, choose **Handprint** or **Thumbprint** to add a small drawing beside the note using the same pen. With an empty note, the print sits centrally below the greeting. Choose **None** to remove it.
+Open **Inside right** and enter an optional **To line** at the upper left, or use the “To Mummy and Daddy,” example. It follows the handwritten note’s font and size by default. **Recipient font** lets you choose a different hand. Choose a greeting suggestion or write your own, then add a personal note underneath. All three fields accept new lines. Text wraps within the panel, with a size adjustment for longer messages. The greeting uses the accent pen. The recipient and note use the detail pen. Under **Sign-off icon**, choose **Handprint** or **Thumbprint** to add a small drawing beside the note using the same pen. With an empty note, the print sits centrally below the greeting. Choose **None** to remove it.
 
 **Studio script** is a built-in single-line hand. Under **Font library → Import font files…**, select one or more local TrueType (TTF), OpenType (OTF) or single-line SVG fonts. Imported fonts appear in the font menus for the front, inside and back. To import and apply a font in one step, choose **Import a font…** from the relevant lettering menu. **Choose installed font…** is available in browsers that offer local font access. Ordinary desktop fonts plot their contours. A single-line SVG handwriting font plots the original pen strokes. The app keeps imported fonts in this browser’s IndexedDB and stores the text in its local draft. Font parsing uses [opentype.js](https://github.com/opentypejs/opentype.js) under the [MIT licence](vendor/OPENTYPE_LICENSE.txt).
 
-Export the front and inside as separate square SVGs. With the card open and its inside facing up, align the top of the crease with the drawing origin and the inside right panel on the same square carrier position used for the front. Keep the opposite panel clear of the carriage, or plot the message onto a separate insert.
+Export the front and inside as separate panel-sized SVGs. With the card open and its inside facing up, align the top of the crease with the drawing origin and the inside right panel on the same carrier position used for the front. Keep the opposite panel clear of the carriage, or plot the message onto a separate insert.
 
 ## Outside back
 

@@ -1,5 +1,5 @@
-import {createCard, DEFAULTS, DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=8';
-import {createBack, createInside, SUGGESTIONS} from './inside.mjs?v=8';
+import {createCard, DEFAULTS, DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=9';
+import {createBack, createInside, SUGGESTIONS} from './inside.mjs?v=9';
 import {PRINTS} from './prints.mjs';
 import {setupFontPicker} from './font-picker.mjs?v=7';
 
@@ -30,7 +30,7 @@ function setupLibrary(){
   for(const [id,design] of Object.entries(DESIGNS)){
     const button=document.createElement('button');
     button.className='tile'; button.dataset.design=id;
-    const miniature=createCard({...DEFAULTS,design:id,border:false,greeting:'',subtitle:'',size:150,width:1});
+    const miniature=createCard({...DEFAULTS,design:id,border:false,greeting:'',subtitle:'',cardWidth:150,cardHeight:150,width:1});
     const image=new DOMParser().parseFromString(renderSVG(miniature),'image/svg+xml').documentElement;
     image.setAttribute('viewBox',id==='wreath'||id==='snowflake'?'30 9 90 90':'14 9 122 90');
     image.removeAttribute('width'); image.removeAttribute('height'); image.setAttribute('aria-hidden','true');
@@ -70,6 +70,7 @@ function update(){
     byId('show-'+id).setAttribute('aria-pressed',String(id===panel));
   }
   byId('art').classList.toggle('inside',inside);
+  byId('art').style.aspectRatio=card.cardWidth+' / '+card.cardHeight;
   byId('art').innerHTML=renderSVG(card);
   const printLabel=state.inkPrint==='none'?'':'. '+PRINTS[state.inkPrint].label;
   const description={
@@ -101,7 +102,7 @@ function update(){
   warning.textContent=messages.join(' ');
   warning.hidden=!messages.length;
   byId('count').textContent=card.layers.length+(card.layers.length===1?' pen pass':' pen passes');
-  byId('dimension').textContent=state.size+' mm';
+  byId('dimension').textContent=card.cardWidth+' × '+card.cardHeight+' mm';
   byId('dots').replaceChildren(...card.layers.map(l=>swatch(l.colour)));
   const preset=Object.entries(PALETTES).find(([,p])=>p.colours.every((c,i)=>c===state.colours[i]));
   byId('palette').value=preset?preset[0]:'custom';
@@ -122,7 +123,7 @@ function prepareDownload(link,layer=null){
   exportUrls.push(url);
   link.href=url;
   const side=panel==='front'?'':'-'+panel;
-  link.download='winter-post-'+state.design+side+'-'+card.size+'mm-'+part+'.svg';
+  link.download='winter-post-'+state.design+side+'-'+card.cardWidth+'x'+card.cardHeight+'mm-'+part+'.svg';
   link.onclick=()=>{
     const message='Download requested · '+(layer?layer.name:panelNames[panel]);
     byId('export-result').textContent=message;
@@ -130,7 +131,7 @@ function prepareDownload(link,layer=null){
   };
 }
 function openExport(){
-  for(const id of ['size','width']){
+  for(const id of ['cardWidth','cardHeight','width']){
     const input=byId(id);
     if(!input.checkValidity()){
       input.closest('details').open=true; input.reportValidity(); input.focus(); return;
@@ -140,7 +141,7 @@ function openExport(){
   prepareDownload(byId('whole'));
   byId('export-result').textContent='';
   byId('export-panel-name').textContent=panelNames[panel]+' · all pens';
-  byId('export-spec').textContent=(panel==='front'?DESIGNS[state.design].name:panelNames[panel])+' · '+card.size+' × '+card.size+' mm';
+  byId('export-spec').textContent=(panel==='front'?DESIGNS[state.design].name:panelNames[panel])+' · '+card.cardWidth+' × '+card.cardHeight+' mm';
   const list=byId('passes');list.replaceChildren();
   card.layers.forEach((layer,i)=>{
     const button=document.createElement('a'), number=document.createElement('span');
@@ -193,7 +194,7 @@ byId('recipient-example').addEventListener('click',()=>{
   state.recipient=input.value;
   update();input.focus();
 });
-for(const id of ['greeting','subtitle','size','width','recipient','insideGreeting','personalNote','noteSize','backMessage','backPosition']){
+for(const id of ['greeting','subtitle','cardWidth','cardHeight','width','recipient','insideGreeting','personalNote','noteSize','backMessage','backPosition']){
   const input=byId(id);
   input.value=state[id];
   if(input.type==='number') input.required=true;
