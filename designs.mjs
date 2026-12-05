@@ -234,9 +234,9 @@ function christmasTree(draw){
 function wheel(draw,x,railY,r,spokes=false){
   const y=railY-r;
   draw(BLUE,ring(x,y,r));
-  draw(GOLD,ring(x,y,r*.67));
-  draw(RED,ring(x,y,r*.24));
-  if(spokes) for(let i=0;i<8;i++) draw(GOLD,[polar(x,y,r*.28,i*TAU/8),polar(x,y,r*.63,i*TAU/8)]);
+  draw(BLUE,ring(x,y,r*.67));
+  draw(BLUE,ring(x,y,r*.24));
+  if(spokes) for(let i=0;i<8;i++) draw(BLUE,[polar(x,y,r*.28,i*TAU/8),polar(x,y,r*.63,i*TAU/8)]);
 }
 function toyTrain(draw){
   const railY=84.5;

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildArtwork,createLeft} from '../artwork.mjs';
-import {renderSVG,sanitise} from '../studio.mjs';
+import {composeLeft} from '../left-designs.mjs';
+import {renderSVG,sanitise,strokeLine} from '../studio.mjs';
 const art=buildArtwork([{colour:'#123456',commands:[{type:'M',values:[10,20]},{type:'L',values:[80,60]}]}]);
 const points=card=>card.layers.flatMap(l=>l.paths.flat());
 function box(card){
@@ -63,4 +64,18 @@ test('route station names, duplicate pen colours and optional drawing caption',(
   const blank=createLeft({leftDesign:'drawing',drawingCaption:'',leftFont:'a'.repeat(64)},art);
   assert.equal(blank.layers.length,1);
   assert.equal(blank.fontNeeded,false);
+});
+
+test('the plotted ticket and its tear-off stub both use cuddle wording',()=>{
+  const settings=sanitise({leftDesign:'ticket'});
+  const art=composeLeft(settings,null,null);
+  for(const [text,colour,x0,x1,y0,y1] of [
+    ['Valid for one big cuddle',settings.colours[2],5,69,29,36.9],
+    ['CUDDLE',settings.colours[3],76,94,37,42],
+  ]){
+    const layer=art.layers.find(l=>l.colour===colour);
+    const letters=layer.paths.filter(p=>p.every(([x,y])=>x>x0 && x<x1 && y>y0 && y<y1));
+    const strokes=strokeLine(text,'sans',1).paths;
+    assert.deepEqual(letters.map(p=>p.length),strokes.map(p=>p.length),text);
+  }
 });

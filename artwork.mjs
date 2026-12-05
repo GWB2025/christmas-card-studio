@@ -1,5 +1,5 @@
-import {sanitise,colourName} from './studio.mjs?v=12';
-import {composeLeft} from './left-designs.mjs?v=12';
+import {sanitise,colourName} from './studio.mjs?v=15';
+import {composeLeft} from './left-designs.mjs?v=15';
 import {flatten} from './handwriting.mjs?v=10';
 
 const maxPoints=250000;

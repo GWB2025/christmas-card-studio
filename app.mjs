@@ -1,9 +1,9 @@
-import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=14';
+import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=15';
 import {createBack, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=14';
 import {PRINTS} from './prints.mjs';
 import {setupFontPicker} from './font-picker.mjs?v=7';
 
-import {createLeft} from './artwork.mjs?v=12';
+import {createLeft} from './artwork.mjs?v=15';
 import {setupArtworkPicker} from './artwork-picker.mjs?v=12';
 
 const byId=id=>document.getElementById(id);

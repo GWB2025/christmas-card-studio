@@ -1,4 +1,4 @@
-import {colourName,resolveFace} from './studio.mjs?v=12';
+import {colourName,resolveFace} from './studio.mjs?v=15';
 
 function ellipse(x,y,rx,ry){
   return Array.from({length:49},(_,i)=>{
@@ -27,7 +27,7 @@ function ticket({line,label,blue,red,hand},s){
   line(blue,[[6,16.8],[68,16.8]]);
   label('PASSENGERS',blue,37,19,2.1,61);
   label(s.ticketPassengers,blue,37,23,3.7,60);
-  label('Valid for one big hug',red,37,30,3.6,62);
+  label('Valid for one big cuddle',red,37,30,3.6,62);
   line(blue,[[6,37],[68,37]]);
   label('Ticket inspector',blue,23,40.5,2.5,30);
   label(s.ticketInspector,blue,53,39.2,4.1,27,hand);
@@ -35,7 +35,7 @@ function ticket({line,label,blue,red,hand},s){
   label('DEC',blue,84.8,15.5,3,13);
   line(red,heart(84.8,26,4.4));
   line(blue,[[79,34],[90.5,34]]);
-  label('HUG',blue,84.8,38,2.9,13);
+  label('CUDDLE',blue,84.8,38,2.7,15.5);
   label('PASS',blue,84.8,42.4,2.1,13);
   return [95,50];
 }

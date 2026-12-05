@@ -82,23 +82,28 @@ test('tree, toys and snowman artwork leave the front lettering clear and retain 
   assert.equal(signatures.size,3);
 });
 
-test('all five Toybox Express wheel rims meet the same straight rail in the exported SVG',()=>{
+test('all five Toybox Express wheels use only the Detail pen and meet the rail',()=>{
   const card=createCard({design:'toys',border:false,greeting:'',subtitle:''});
   function strokes(colour){
     return Array.from(renderSVG(card,colour).matchAll(/<path d="([^"]+)"/g),
       ([,d])=>d.slice(1).split('L').map(pair=>pair.split(' ').map(Number)));
   }
-  const rims=strokes(PALETTES.classic.colours[3]).filter(path=>{
-    const ys=path.map(p=>p[1]);
-    return Math.min(...ys)>65 && Math.max(...ys)-Math.min(...ys)>6 &&
-      path[0][0]===path.at(-1)[0] && path[0][1]===path.at(-1)[1];
-  });
+  const pens=PALETTES.classic.colours;
+  const tracks=strokes(pens[1]).filter(p=>p.length===2 && p[0][1]===p[1][1] && p[1][0]-p[0][0]>90);
+  assert.equal(tracks.length,1);
+  const [start,end]=tracks[0],railY=start[1];
+  const rims=strokes(pens[3]).filter(p=>p.length>2 && p[0][0]===p.at(-1)[0] &&
+    p[0][1]===p.at(-1)[1] && Math.max(...p.map(point=>point[1]))===railY);
   assert.equal(rims.length,5);
-  const contacts=rims.map(path=>path.reduce((low,p)=>p[1]>low[1]?p:low));
-  const railY=contacts[0][1];
-  assert.ok(contacts.every(p=>p[1]===railY),'wheel contact heights: '+contacts.map(p=>p[1]).join(', '));
-  const tracks=strokes(PALETTES.classic.colours[1]).filter(path=>path.every(p=>p[1]===railY));
-  for(const [x] of contacts) assert.ok(tracks.some(path=>{
-    const xs=path.map(p=>p[0]);return Math.min(...xs)<=x && Math.max(...xs)>=x;
-  }),'rail meets wheel at '+x);
+  const counts=[];
+  for(const rim of rims){
+    const contact=rim.find(p=>p[1]===railY);
+    assert.ok(start[0]<=contact[0] && contact[0]<=end[0]);
+    const radius=(railY-Math.min(...rim.map(p=>p[1])))/2;
+    const inWheel=p=>p.every(([x,y])=>Math.hypot(x-contact[0],y-(railY-radius))<=radius+.02);
+    for(const other of pens.slice(0,3)) assert.equal(strokes(other).filter(inWheel).length,0);
+    counts.push(strokes(pens[3]).filter(inWheel).length);
+  }
+  // Three concentric circles per wheel, plus eight spokes in the driving wheel.
+  assert.deepEqual(counts.sort((a,b)=>a-b),[3,3,3,3,11]);
 });
