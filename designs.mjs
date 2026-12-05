@@ -340,6 +340,74 @@ function snowman(draw){
   outline(draw,BLUE,[89,90.5],[105.8,86,120.2,89]);
   for(const [x,y,r] of [[32,29,2.35],[48,17.4,1.6],[108,19.9,2.7],[128,62,1.8],[35.5,71.8,1.65]]) sparkle(draw,x,y,r,GREEN);
 }
+// Local coordinates face right. Reflect the second figure so the two carrot
+// tips point towards each other while their feet share the same snowbank.
+function snowFriend(draw,x,y,scale,facing,topHat){
+  const pen=(ink,points)=>draw(ink,points.map(([u,v])=>[x+facing*u*scale,y+v*scale]));
+  const scarf=topHat?GREEN:RED, hat=topHat?RED:GREEN;
+  if(topHat){
+    outline(pen,BLUE,[-10,-9],[-12,-22],[-12.4,-23.4,-10.8,-23.5],
+      [2,-25],[3.5,-25.3,3.8,-23.8],[6.7,-11.6]);
+    outline(pen,hat,[-10.6,-14.7],[-3.6,-14.5,5.7,-16.8]);
+    outline(pen,BLUE,[-13,-8.9],[-1,-9.7,10.3,-12.8],[13,-13.5,13.2,-11.6],
+      [13.6,-10,10.8,-9.4],[-1,-6.2,-13,-5.9],[-15.4,-6,-15.3,-7.6],[-15.4,-8.8,-13,-8.9]);
+  }else{
+    outline(pen,hat,[-11,-10],[-10,-20,-3,-21.1],[4,-23,9.4,-12.1]);
+    pen(hat,ring(-4.2,-24.2,3));
+    outline(pen,hat,[-11,-10],[-3,-8.6,10.2,-12.4],[12.1,-12.8,12.3,-10.9],
+      [12.7,-8.9,10.8,-8.6],[-2,-5.3,-11.4,-6.4],[-13.3,-6.7,-12.9,-8.5],[-12.7,-10.3,-11,-10]);
+    for(const u of [-9,-5,-1,3,7]){
+      const v=-7.4-.009*(u+7)**2;
+      pen(hat,[[u,v],[u-.45,v-1.5]]);
+    }
+    outline(pen,hat,[-7.1,-12.2],[-6.7,-16.6,-3.8,-19.2]);
+  }
+
+  // Break the snow outline where the hat, nose and scarf cover it.
+  outline(pen,BLUE,[-9.4,-6.1],[-13.1,2.6,-7.6,9.2]);
+  outline(pen,BLUE,[8.3,-8.4],[10.3,-6.2,10.5,-2.9]);
+  outline(pen,BLUE,[10.6,2.3],[10.2,6.1,6.8,8.6]);
+  pen(BLUE,ring(6,-4,.82,1.02));
+  outline(pen,BLUE,[3.3,-6.4],[4.5,topHat?-8.2:-6.8,6.8,-6.7]);
+  for(const [u,v] of [[2.1,3.2],[4,4.6],[6.1,4.9],[7.8,4.2]]) pen(BLUE,ring(u,v,.49));
+  // Keep each tapered carrot and its score marks in the same pen pass.
+  outline(pen,GOLD,[9.1,-2.4],[13,-3,22,-2.2],[15.3,.9,9.8,1.9],
+    [8.5,2.2,8.4,.7],[7.9,-1.4,9.1,-2.4]);
+  pen(GOLD,[[11.6,-1.8],[12,-.4]]); pen(GOLD,[[14.3,.2],[14.1,-.8]]);
+
+  outline(pen,scarf,[-7.9,8.5],[.3,11,7.7,8.1],[10.8,7.2,10.3,11.4],
+    [10.2,12.8,8.2,13.2],[-.8,16.2,-9.2,13.2],[-11.3,12.3,-10.4,9.7],[-10,8,-7.9,8.5]);
+  for(const u of [-6.5,-2.8,1,4.9]) pen(scarf,[[u,10.8],[u-.55,12.7]]);
+  outline(pen,scarf,[-6.1,14.2],[-6.6,21.3,-10.4,24.9],[-6.2,27.3],
+    [-.5,22.2,-.2,14.7]);
+  pen(scarf,[[-9,23.5],[-5.2,25.6]]);
+  for(const [u,v] of [[-10.2,25.3],[-8.6,26.2],[-6.9,27.1]]) pen(scarf,[[u,v],[u-.95,v+1.7]]);
+
+  outline(pen,BLUE,[-8.7,13.8],[-17.6,18.3,-18.2,30.1],[-20,45.7,-7,48.1],
+    [2.3,50.3,11.2,46.4],[20.1,42.6,17.7,30.1],[16.2,19.6,8.6,13.7]);
+  outline(pen,BLUE,[-14.7,35.7],[-14.1,41.5,-9.3,43]);
+  for(const [u,v] of [[4.1,19.1],[5.5,27.3],[5.4,35.7]]){
+    pen(BLUE,ring(u,v,1.35));
+    pen(BLUE,[[u-.46,v+.38],[u+.42,v-.34]]);
+  }
+  // One friend raises a twig in greeting. The other holds theirs out in reply.
+  const palm=topHat?[24,14]:[23.8,22.5];
+  pen(BLUE,[[15.2,22.3],palm,[palm[0]+2,palm[1]-4.6]]);
+  pen(BLUE,[palm,[palm[0]+3.6,palm[1]-1.6]]);
+  pen(BLUE,[[-15.9,22.4],[-22.3,18.5],[-27.2,12.3]]);
+  pen(BLUE,[[-22.3,18.5],[-27.8,17.4]]);
+  pen(BLUE,[[-25.3,14.8],[-24.9,11.8]]);
+}
+function snowmen(draw){
+  snowFriend(draw,49,39,1,1,true);
+  snowFriend(draw,101.7,44.6,.88,-1,false);
+  outline(draw,BLUE,[19,90.8],[28,86.7,37.4,87.8]);
+  outline(draw,BLUE,[58.8,89.1],[69.2,87.2,80,89.3],[84.2,90,88.3,89.5]);
+  outline(draw,BLUE,[109.4,88.6],[120.7,86,131,89.2]);
+  for(const [x,y,r] of [[25,31,1.8],[75.5,17.7,2.4],[79.9,33.2,1.15],[123,29.3,1.65],[129,67.3,1.5],[21.9,71,1.25]]){
+    sparkle(draw,x,y,r,BLUE);
+  }
+}
 export const DESIGNS={
   baubles:{name:'Heirloom baubles', draw:baubles},
   wreath:{name:'Woodland wreath', draw:wreath},
@@ -347,7 +415,8 @@ export const DESIGNS={
   snowflake:{name:'Nordic snowflake', draw:snowflake},
   parcels:{name:'Parcels under the tree', draw:christmasTree},
   toys:{name:'Toybox express', draw:toyTrain},
-  snowman:{name:'Snowman and robin', draw:snowman}
+  snowman:{name:'Snowman and robin', draw:snowman},
+  snowmen:{name:'Two snowmen, two carrots', draw:snowmen}
 };
 export function border(draw,width=150,height=150) {
   const low=7.2,right=width-low,bottom=height-low;

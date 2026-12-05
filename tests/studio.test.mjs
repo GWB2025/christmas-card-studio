@@ -62,6 +62,30 @@ test('the three-pen Christmas preset exports precisely red, green and blue', () 
   assert.deepEqual(new Set(card.layers.map(l=>l.colour)),new Set(DEFAULTS.colours.slice(1)));
 });
 
+test('the two snowmen have facing carrot silhouettes and both noses use a single pen', () => {
+  const design='snowmen';
+  assert.equal(sanitise({design}).design,design);
+  const colours=PALETTES.carrot.colours;
+  const front=createCard({...DEFAULTS,design,colours,border:false,greeting:'',subtitle:'',cardWidth:150,cardHeight:150});
+  const noses=front.layers.find(layer=>layer.colour===colours[0]);
+  const contours=noses.paths.filter(path=>path.length>3 && path[0].every((v,i)=>v===path.at(-1)[i]));
+  assert.equal(contours.length,2);
+  for(const [side,path] of contours.entries()){
+    const xs=path.map(([x])=>x), left=Math.min(...xs), right=Math.max(...xs);
+    assert.ok(right-left>8);
+    assert.ok(side===0 ? right<75 : left>75);
+    const tip=side===0 ? right : left;
+    const base=side===0 ? left : right;
+    const thicknessAt=x=>{
+      const ys=path.filter(([px])=>Math.abs(px-x)<1.5).map(([,y])=>y);
+      return Math.max(...ys)-Math.min(...ys);
+    };
+    assert.ok(thicknessAt(base)>thicknessAt(tip)+1);
+  }
+  assert.equal(front.layers.length,4);
+  assert.ok(renderSVG(front).includes(renderSVG(front,noses.colour).match(/<g\b[\s\S]*?<\/g>/)[0]));
+});
+
 test('tree, toys and snowman artwork leave the front lettering clear and retain every pen pass',()=>{
   const signatures=new Set();
   for(const design of ['parcels','toys','snowman']){

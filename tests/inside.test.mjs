@@ -36,6 +36,18 @@ test('long lines and deliberate line breaks fit a square panel',()=>{
     for(const l of c.layers) for(const path of l.paths) for(const p of path) assert.ok(p.every(v=>v>0.05*size && v<0.95*size));
   }
 });
+
+test('snowman jokes offer separate setups and punchlines in plot-ready lettering',()=>{
+  const jokes=SUGGESTIONS.filter(({label})=>label.startsWith('Snowmen'));
+  assert.ok(jokes.some(({message})=>message==='What did one snowman say to the other?\nCan you smell carrots?'));
+  assert.ok(new Set(jokes.map(({message})=>message)).size>=3);
+  for(const {message} of jokes){
+    assert.equal(message.split('\n').length,2);
+    const inside=createInside({...DEFAULTS,design:'snowmen',insideGreeting:message});
+    assert.deepEqual(inside.missing,[]);
+    assert.ok(inside.layers[0].paths.length>0);
+  }
+});
 test('blank inside, note only, missing characters and single-pen exports',()=>{
   assert.equal(createInside({...DEFAULTS,insideGreeting:' ',personalNote:''}).layers.length,0);
   assert.equal(createInside({...DEFAULTS,insideGreeting:'',personalNote:'Love'}).layers.length,1);
