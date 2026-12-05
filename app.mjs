@@ -1,5 +1,5 @@
-import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=13';
-import {createBack, createInside, SUGGESTIONS} from './inside.mjs?v=13';
+import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=14';
+import {createBack, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=14';
 import {PRINTS} from './prints.mjs';
 import {setupFontPicker} from './font-picker.mjs?v=7';
 
@@ -14,8 +14,8 @@ try {state=sanitise(JSON.parse(localStorage.getItem(key)));} catch { /* Browsing
 let statusTimer;
 const faces=new Map();
 let leftArt=null,leftName='';
-const panelNames={front:'Card front','inside-left':'Inside left',inside:'Inside right',back:'Card back'};
-const panelFromHash=()=>({'#inside-left':'inside-left','#inside':'inside','#back':'back'}[location.hash]||'front');
+const panelNames={front:'Card front','inside-left':'Inside left',inside:'Inside right',back:'Card back',envelope:'Envelope'};
+const panelFromHash=()=>({'#inside-left':'inside-left','#inside':'inside','#back':'back','#envelope':'envelope'}[location.hash]||'front');
 let panel=panelFromHash();
 function announce(message) {
   clearTimeout(statusTimer);
@@ -62,15 +62,16 @@ function update(){
   let fontError='';
   const inside=panel==='inside';
   const left=panel==='inside-left';
+  const envelope=panel==='envelope';
   const kind=state.leftDesign;
-  const draw={front:createCard,'inside-left':(input,fonts)=>createLeft(input,leftArt,fonts),inside:createInside,back:createBack}[panel];
+  const draw={front:createCard,'inside-left':(input,fonts)=>createLeft(input,leftArt,fonts),inside:createInside,back:createBack,envelope:createEnvelope}[panel];
   try{card=draw(state,faces);}
   catch(error){
     if(!faces.size) throw error;
     card=draw(state);
     fontError='A selected font could not draw this text. Choose another font to export.';
   }
-  const title={front:DESIGNS[state.design].name,'inside-left':kind==='import' && leftName?leftName:LEFT_DESIGNS[kind],inside:'Inside message',back:'Card back lettering'}[panel];
+  const title={front:DESIGNS[state.design].name,'inside-left':kind==='import' && leftName?leftName:LEFT_DESIGNS[kind],inside:'Inside message',back:'Card back lettering',envelope:'Envelope label'}[panel];
   for(const id of Object.keys(panelNames)){
     byId(id+'-controls').hidden=id!==panel;
     byId('show-'+id).setAttribute('aria-pressed',String(id===panel));
@@ -89,6 +90,16 @@ function update(){
     byId('art-size-control').hidden=!card.layers.length;
   }
   byId('left-scale-label').textContent=state.leftScale+'%';
+  byId('preview-title').textContent=envelope?'Envelope preview':'Card preview';
+  byId('editor-title').textContent=envelope?'Envelope editor':'Card editor';
+  byId('settings-title').textContent=envelope?'Pen settings':'Card & pen settings';
+  byId('folded-stock').hidden=envelope;
+  byId('border-control').hidden=envelope;
+  if(envelope){
+    byId('copy-recipient').hidden=!state.recipient.trim() || !!state.envelopeText.trim();
+    byId('envelope-ink').textContent='Label pen · '+colourName(state.colours[3])+' (Detail)';
+  }
+  byId('art').parentElement.style.maxWidth=envelope?Math.round(470*card.cardWidth/card.cardHeight)+'px':'';
   byId('art').style.aspectRatio=card.cardWidth+' / '+card.cardHeight;
   byId('art').innerHTML=renderSVG(card);
   const printLabel=state.inkPrint==='none'?'':'. '+PRINTS[state.inkPrint].label;
@@ -96,6 +107,7 @@ function update(){
     front:title+' card. '+state.greeting+' '+state.subtitle,
     'inside-left':'Inside left. '+title+(kind==='drawing' && leftName?'. '+leftName:''),
     inside:'Inside right. '+[state.recipient,state.insideGreeting,state.personalNote].filter(Boolean).join(' ')+printLabel,
+    envelope:'Envelope. '+state.envelopeText,
     back:['Card back.',state.backTop,state.backMiddle,state.backBottom,state.backLicenceEnabled?state.backLicence:''].filter(Boolean).join(' ')
   };
   byId('art').setAttribute('aria-label',description[panel]);
@@ -120,6 +132,7 @@ function update(){
   const messages=[];
   if(card.fontNeeded) messages.push(fontError||'A selected font is unavailable. Import it again or choose another font to export.');
   else if(left && !card.layers.length && kind==='drawing') messages.push('Import a child’s drawing as an SVG to add the keepsake.');
+  else if(envelope && !card.layers.length) messages.push('Enter a name, address or message to export the envelope.');
   else if(!card.layers.length && !left) messages.push(inside?'Add a recipient, greeting, note or sign-off icon to export this panel.':'Enter a back message or include Grandad’s licence to export this panel.');
   if(card.missing.length) messages.push('Characters unavailable in this font: '+card.missing.join(' '));
   if(card.scale<.98) messages.push('Lettering reduced to '+Math.round(card.scale*100)+'% to fit the panel.');
@@ -149,7 +162,8 @@ function prepareDownload(link,layer=null){
   link.href=url;
   let side=panel==='front'?'':'-'+panel;
   if(panel==='inside-left' && state.leftDesign!=='import') side+='-'+state.leftDesign;
-  link.download='winter-post-'+state.design+side+'-'+card.cardWidth+'x'+card.cardHeight+'mm-'+part+'.svg';
+  const subject=panel==='envelope'?'envelope':state.design+side;
+  link.download='winter-post-'+subject+'-'+card.cardWidth+'x'+card.cardHeight+'mm-'+part+'.svg';
   link.onclick=()=>{
     const message='Download requested · '+(layer?layer.name:panelNames[panel]);
     byId('export-result').textContent=message;
@@ -157,10 +171,13 @@ function prepareDownload(link,layer=null){
   };
 }
 function openExport(){
-  for(const id of ['cardWidth','cardHeight','width']){
+  const dimensions=panel==='envelope'?['envelopeWidth','envelopeHeight','envelopeSize']:['cardWidth','cardHeight'];
+  for(const id of [...dimensions,'width']){
     const input=byId(id);
     if(!input.checkValidity()){
-      input.closest('details').open=true; input.reportValidity(); input.focus(); return;
+      const section=input.closest('details');
+      if(section) section.open=true;
+      input.focus(); input.reportValidity(); return;
     }
   }
   for(const url of exportUrls.splice(0)) URL.revokeObjectURL(url);
@@ -222,7 +239,12 @@ byId('recipient-example').addEventListener('click',()=>{
   state.recipient=input.value;
   update();input.focus();
 });
-for(const id of ['greeting','subtitle','cardWidth','cardHeight','width','recipient','insideGreeting','personalNote','noteSize','leftScale','leftDesign','ticketPassengers','ticketInspector','routeStart','routeMiddle','routeEnd','drawingCaption','backTop','backMiddle','backBottom','backLicence']){
+byId('copy-recipient').addEventListener('click',()=>{
+  state.envelopeText=state.recipient;
+  byId('envelopeText').value=state.envelopeText;
+  update();byId('envelopeText').focus();
+});
+for(const id of ['envelopeText','envelopeWidth','envelopeHeight','envelopeSize','envelopeAlign','greeting','subtitle','cardWidth','cardHeight','width','recipient','insideGreeting','personalNote','noteSize','leftScale','leftDesign','ticketPassengers','ticketInspector','routeStart','routeMiddle','routeEnd','drawingCaption','backTop','backMiddle','backBottom','backLicence']){
   const input=byId(id);
   input.value=state[id];
   if(input.type==='number') input.required=true;

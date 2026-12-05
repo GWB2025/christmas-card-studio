@@ -21,6 +21,7 @@ export const GRANDAD_LICENCE=[
 export const DEFAULTS = {design:'baubles', leftDesign:'import', leftScale:100,
   ticketPassengers:'Mummy & Daddy', ticketInspector:'Archie', leftFont:'handwriting', drawingCaption:'Christmas 2026',
   routeStart:'Archie’s Workshop', routeMiddle:'Christmas Tree Halt', routeEnd:'Mummy & Daddy’s', cardWidth:148, cardHeight:146, width:0.45, border:true, style:'script', greeting:'Merry Christmas', subtitle:'AND A HAPPY NEW YEAR', colours:PALETTES.classic.colours, insideGreeting:'Wishing you a merry Christmas\nand a happy New Year.', personalNote:'', inkPrint:'none', noteFont:'script', noteSize:5, fontId:'', fontName:'',
+  envelopeText:'',envelopeWidth:156,envelopeHeight:156,envelopeSize:4.5,envelopeFont:'sans',envelopeAlign:'left',
   backTop:'',backMiddle:'',backBottom:'',backLicenceEnabled:true,backLicence:GRANDAD_LICENCE,
   recipient:'',recipientFont:'handwriting',subtitleFont:'sans',insideGreetingFont:'sans',backFont:'sans'};
 export const ROLE_NAMES=['Trim','Foliage','Accent','Detail'];
@@ -52,6 +53,11 @@ export function sanitise(input={}) {
     subtitleFont:font(data.subtitleFont,'sans'),insideGreetingFont:font(data.insideGreetingFont,'sans'),backFont:font(data.backFont,'sans'),
     recipient:text('recipient',120),recipientFont:font(data.recipientFont,'handwriting'),
     insideGreeting:text('insideGreeting',240), personalNote:text('personalNote',500),
+    envelopeText:text('envelopeText',600),envelopeFont:font(data.envelopeFont,DEFAULTS.envelopeFont),
+    envelopeAlign:data.envelopeAlign==='centre'?'centre':'left',
+    envelopeWidth:numeric(data.envelopeWidth,50,400,DEFAULTS.envelopeWidth),
+    envelopeHeight:numeric(data.envelopeHeight,50,400,DEFAULTS.envelopeHeight),
+    envelopeSize:numeric(data.envelopeSize,2,12,DEFAULTS.envelopeSize),
     ...back,backLicence:text('backLicence',500),
     backLicenceEnabled:typeof data.backLicenceEnabled==='boolean'?data.backLicenceEnabled:!legacyBack,
     inkPrint:typeof data.inkPrint==='string' && Object.hasOwn(PRINTS,data.inkPrint)?data.inkPrint:DEFAULTS.inkPrint,
@@ -146,6 +152,6 @@ export function renderSVG(card, only=null) {
     return '  <g id="pen-'+(i+1)+'" inkscape:groupmode="layer" inkscape:label="'+label+'" fill="none" stroke="'+layer.colour+'" stroke-width="'+n(card.width)+'" stroke-linecap="round" stroke-linejoin="round">\n'+paths+'\n  </g>';
   }).filter(Boolean);
   const prefix={inside:'Inside right · ',back:'Card back · '}[card.panel]||'';
-  const title=card.panel==='inside-left'?'Inside left · '+(LEFT_DESIGNS[card.leftDesign]||'Imported SVG'):prefix+DESIGNS[card.design].name;
+  const title=card.panel==='envelope'?'Envelope label':card.panel==='inside-left'?'Inside left · '+(LEFT_DESIGNS[card.leftDesign]||'Imported SVG'):prefix+DESIGNS[card.design].name;
   return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="'+n(card.cardWidth)+'mm" height="'+n(card.cardHeight)+'mm" viewBox="0 0 '+n(card.cardWidth)+' '+n(card.cardHeight)+'">\n  <title>'+title+'</title>\n'+layers.join('\n')+'\n</svg>\n';
 }

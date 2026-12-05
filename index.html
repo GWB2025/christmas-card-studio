@@ -9,7 +9,7 @@
   <link rel="icon" href="./stamp.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=13">
   <script src="./vendor/opentype.min.js" defer></script>
-  <script type="module" src="./app.mjs?v=13"></script>
+  <script type="module" src="./app.mjs?v=14"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -29,11 +29,12 @@
   <div class="hero"><div><h1>Christmas Card Studio</h1><p>Choose a design, personalise the greeting and plot it in colour.</p></div>
     <button class="primary" id="open-export"><svg class="ico"><use href="#i-download"/></svg>Export SVG</button>
   </div>
-  <div class="panel-switch" role="group" aria-label="Card panel">
+  <div class="panel-switch" role="group" aria-label="Card and envelope panels">
     <button id="show-front" type="button" aria-pressed="true">Card front</button>
     <button id="show-inside-left" type="button" aria-pressed="false">Inside left</button>
     <button id="show-inside" type="button" aria-pressed="false">Inside right</button>
     <button id="show-back" type="button" aria-pressed="false">Card back</button>
+    <button id="show-envelope" type="button" aria-pressed="false">Envelope</button>
   </div>
   <div class="workspace">
     <section class="preview panel" aria-labelledby="preview-title">
@@ -44,8 +45,8 @@
       </div>
       <div class="caption"><div><div id="panel-caption" class="label">Card front</div><h3 id="active-title">Heirloom baubles</h3></div><div class="ink-count"><span class="ink-dots" id="dots"></span><span id="count">4 pen passes</span></div></div>
     </section>
-    <aside class="editor panel" aria-label="Card editor">
-      <header class="panel-head"><h2>Card editor</h2><svg class="ico head-icon" aria-hidden="true"><use href="#i-sliders"/></svg></header>
+    <aside class="editor panel" aria-labelledby="editor-title">
+      <header class="panel-head"><h2 id="editor-title">Card editor</h2><svg class="ico head-icon" aria-hidden="true"><use href="#i-sliders"/></svg></header>
       <div id="front-controls"><div class="block design-block"><h3 class="label">Design library</h3><div id="designs" class="design-grid" role="group" aria-label="Card designs"></div></div>
       <div class="block">
         <div class="section-line"><h3 class="label">Lettering</h3></div>
@@ -125,6 +126,25 @@
           <p class="warning" id="back-note" role="status" hidden></p>
         </div>
       </div>
+      <div id="envelope-controls" hidden>
+        <div class="block inside-fields">
+          <h3 class="label">Envelope label</h3>
+          <label>Name, address or message<textarea id="envelopeText" rows="5" maxlength="600" placeholder="To Mummy and Daddy" spellcheck="false"></textarea></label>
+          <small>Press Return for each address line. The upper part of the envelope is kept clear for a stamp.</small>
+          <button type="button" class="soft" id="copy-recipient" hidden>Use inside recipient</button>
+          <label>Label font<select id="envelopeFont" data-font><option value="sans">Simple print</option><option value="script">Studio script</option></select></label>
+          <div class="pair"><label>Letter height (mm)<input id="envelopeSize" type="number" min="2" max="12" step="0.1"></label>
+            <label>Line alignment<select id="envelopeAlign"><option value="left">Left-aligned</option><option value="centre">Centred</option></select></label></div>
+          <small id="envelope-ink"></small>
+          <p class="warning" id="envelope-note" role="status" hidden></p>
+        </div>
+        <div class="block inside-fields">
+          <h3 class="label">Envelope size</h3>
+          <div class="pair"><label>Envelope width (mm)<input id="envelopeWidth" type="number" min="50" max="400" step="0.1"></label>
+            <label>Envelope height (mm)<input id="envelopeHeight" type="number" min="50" max="400" step="0.1"></label></div>
+          <small>Measure with the flap closed. Your Craft UK envelope is 156 × 156 mm.</small>
+        </div>
+      </div>
       <details class="fold" id="font-library" open><summary><span class="label">Font library</span><span class="chev"></span></summary>
         <div class="fold-body inside-fields">
           <div class="font-actions"><button type="button" class="soft" id="file-trigger">Import font files…</button>
@@ -140,11 +160,11 @@
         <div class="fold-body"><label class="sr-only" for="palette">Pen palette preset</label><select id="palette"></select>
         <div id="inks" class="inks"></div></div>
       </details>
-      <details class="fold"><summary><span class="label">Card &amp; pen settings</span><span class="chev"></span></summary>
-        <div class="fold-body settings"><p>Craft UK white card · 300 gsm. The measured folded panel is 148 mm wide by 146 mm high.</p>
-        <div class="pair"><label>Folded width (mm)<input id="cardWidth" type="number" min="100" max="170" step="0.1"></label><label>Folded height (mm)<input id="cardHeight" type="number" min="100" max="170" step="0.1"></label></div>
+      <details class="fold"><summary><span class="label" id="settings-title">Card &amp; pen settings</span><span class="chev"></span></summary>
+        <div class="fold-body settings"><div id="folded-stock"><p>Craft UK white card · 300 gsm. The measured folded panel is 148 mm wide by 146 mm high.</p>
+        <div class="pair"><label>Folded width (mm)<input id="cardWidth" type="number" min="100" max="170" step="0.1"></label><label>Folded height (mm)<input id="cardHeight" type="number" min="100" max="170" step="0.1"></label></div></div>
         <div class="pair"><label>Pen width (mm)<input id="width" type="number" min="0.2" max="1.2" step="0.01"></label></div>
-        <label class="check"><input id="border" type="checkbox">Fine corner border on front</label></div>
+        <label class="check" id="border-control"><input id="border" type="checkbox">Fine corner border on front</label></div>
       </details>
     </aside>
   </div>
@@ -153,7 +173,7 @@
 <footer><span>Winter Post <span class="sep">/</span> Christmas Card Studio</span><a href="https://github.com/GWB2025/christmas-card-studio">Project on GitHub ↗</a></footer>
 <dialog id="export-dialog" aria-labelledby="export-title"><div class="dialog-head"><h2 id="export-title">Export artwork</h2><button class="close" aria-label="Close export options"><svg class="ico"><use href="#i-close"/></svg></button></div>
   <div class="dialog-body"><p id="export-spec"></p><a class="export-all" id="whole" download><svg class="ico"><use href="#i-layers"/></svg><span><strong id="export-panel-name">Card front</strong><small>All pens in one layered SVG</small></span><svg class="ico"><use href="#i-download"/></svg></a>
-  <h3 class="label">Individual pen passes</h3><div id="passes"></div><p id="export-result" role="status"></p><p class="note">Each file uses the same card coordinates. Keep the card and plotter origin fixed between passes.</p></div>
+  <h3 class="label">Individual pen passes</h3><div id="passes"></div><p id="export-result" role="status"></p><p class="note">Each file uses the same page coordinates. Keep the paper and plotter origin fixed between passes.</p></div>
 </dialog>
 <dialog id="guide-dialog" aria-labelledby="guide-title"><div class="dialog-head"><h2 id="guide-title">Plotting guide</h2><button class="close" aria-label="Close plotting guide"><svg class="ico"><use href="#i-close"/></svg></button></div>
 <div class="dialog-body steps">
@@ -162,6 +182,7 @@
   <h3>Plot the inside left panel</h3><p>Choose a design in <b>Inside left</b>. Personalise the train ticket or station names, choose the parcel, or import a drawing with an optional handwritten caption. Export this panel at actual size. Open the card inside-up with the fold to the right of the artwork. Align the outer top-left corner of the left panel with the drawing origin. Support the other half clear of the carriage.</p>
   <h3>Plot the inside right panel</h3><p>Choose <b>Inside right</b> to edit and export the greeting and handwritten note. Open the card with its inside facing up. Align the top of the crease with the drawing origin, with the writing panel to the right. Support the left panel clear of the carriage. If the open blank does not fit, plot a separate insert.</p>
   <h3>Plot the outside back</h3><p>Choose <b>Card back</b>, enter text in any of the three positions and export its SVG. Turn the folded card over from left to right so the back faces up, the fold is on the right and the top edge stays at the top. Align the back’s top-left corner with the drawing origin.</p>
+  <h3>Label an envelope</h3><p>Choose <b>Envelope</b> and enter a name, message or address. Set the closed envelope’s width and height, then choose <b>Export SVG</b>. Place the empty envelope address-side up with the flap closed beneath it. Align its top-left corner with the drawing origin. In SVG Plotter, use the envelope dimensions and <b>Keep original size and position</b>.</p>
   <h3>Set up SVG Plotter</h3><p>Export the chosen panel with <b>all pens</b>. In SVG Plotter choose a custom page matching the folded width and height, select <b>Keep original size and position</b> and leave rotation at 0°. Use the stroke colours for the pen passes.</p>
   <h3>Run a paper proof</h3><p>Try a piece of scrap paper cut to the folded dimensions first. Check the border and the registration of two colours. For separate SVGs, load each at the same settings and leave the card and origin in place when changing pens.</p>
 </div></dialog>

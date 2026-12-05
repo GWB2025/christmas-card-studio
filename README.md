@@ -45,3 +45,9 @@ Choose **Card back** and enter a **Top message**, **Middle message** and **Botto
 **Include Grandad’s Christmas licence** adds editable small print below the bottom message. **Restore standard wording** brings back the mince-pie clause. New cards start with the licence enabled. When you open a card saved with the earlier single-message editor, its text stays in its original position and you can tick the licence to add it.
 
 Choose **Export SVG → Card back · all pens**. Turn the folded card over from left to right and place it back on the carrier with the outside back facing up, the fold on the right and its top-left corner at the drawing origin. Use **Keep original size and position**.
+
+## Envelope labelling
+
+Choose **Envelope** and type a name, message or postal address, using Return for each new line. **Use inside recipient** copies the card’s recipient into an empty label. Choose a built-in or imported label font, letter height and line alignment. The address block is centred on the envelope with space above for a stamp and uses the Detail pen.
+
+The closed envelope starts at **156 × 156 mm**. You can change both dimensions independently of the card. **Export SVG** produces pen paths at the envelope’s actual size. For the Writing Robot T-A4, place the empty, closed envelope address-side up, select the corresponding page dimensions and choose **Keep original size and position**.

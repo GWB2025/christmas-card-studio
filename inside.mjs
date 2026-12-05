@@ -1,4 +1,4 @@
-import {sanitise, resolveFace, colourName} from './studio.mjs?v=13';
+import {sanitise, resolveFace, colourName} from './studio.mjs?v=14';
 import {PRINTS} from './prints.mjs';
 
 export const SUGGESTIONS=[
@@ -62,6 +62,26 @@ function layoutBlock(value,face,height,centred,maxWidth=120){
   if(!paths.length) return {paths,missing,height:0,width:0};
   const box=inkBounds(paths);
   return {paths:paths.map(p=>p.map(([x,y])=>[x,y-box.top])),missing,height:box.bottom-box.top,width};
+}
+export function createEnvelope(input,faces=null){
+  const s=sanitise(input);
+  const width=s.envelopeWidth,height=s.envelopeHeight;
+  const face=resolveFace(s.envelopeFont,faces);
+  const card={panel:'envelope',cardWidth:width,cardHeight:height,width:s.width,layers:[],scale:1,missing:[],fontNeeded:!face && !!s.envelopeText.trim()};
+  if(!face) return card;
+  const inset=10,topMargin=Math.min(32,height*.35);
+  const block=layoutBlock(s.envelopeText,face,s.envelopeSize,s.envelopeAlign==='centre',width-2*inset);
+  if(!block) return card;
+  card.missing=[...block.missing];
+  if(!block.paths.length) return card;
+  const scale=Math.min(1,(width-2*inset)/Math.max(1,block.width),(height-topMargin-inset)/Math.max(1,block.height));
+  const inkHeight=block.height*scale;
+  const top=Math.max(topMargin,Math.min(height-inset-inkHeight,height*.54-inkHeight/2));
+  const paths=block.paths.map(path=>path.map(([x,y])=>[width/2+x*scale,top+y*scale]));
+  const colour=s.colours[3];
+  card.layers.push({colour,name:colourName(colour),paths});
+  card.scale=scale;
+  return card;
 }
 export function createBack(input,faces=null){
   const s=sanitise(input), inset=12, gap=4;
