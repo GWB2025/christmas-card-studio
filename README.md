@@ -4,7 +4,7 @@
 
 Design a Christmas card front for a pen plotter. Choose from eight designs, including Parcels under the tree, Toybox express and **Two snowmen, two carrots**. Edit two lines of stroke lettering and choose a pen for each of the four colour roles. Choose **Three pens · red, green & blue** for a three-pen plot, or **Classic Christmas** to add gold. Matching colours share a single pen pass.
 
-For orange carrot noses, choose the **Carrot orange Christmas** palette. Both noses use the Trim pen. To add a joke, open **Inside right → Message suggestions** and pick one of the three **Snowmen** entries.
+For orange carrot noses, choose the **Carrot orange Christmas** palette. Both noses use the Trim pen. To add a joke, open **Inside right → Message suggestions** and pick one of the three **Snowmen** entries. **A peckish rabbit** adds a rabbit between the two snowmen, or in the lower right of another front design. It plots with the Detail pen. Choosing another message removes the rabbit.
 
 The card starts at 148 mm wide × 146 mm high, the measured folded size of the Craft UK stock. For another blank, adjust the folded width and height under **Card & pen settings**. The preview pen width represents the physical pen. The SVG contains only stroked paths with rounded joins. Each pen has a named Inkscape layer. Separate pass files have the same origin and page dimensions as the complete card. Preview guides do not export.
 

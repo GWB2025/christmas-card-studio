@@ -1,5 +1,5 @@
-import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, renderSVG, sanitise, colourName} from './studio.mjs?v=16';
-import {createBack, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=16';
+import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, RABBIT_JOKE, renderSVG, sanitise, colourName} from './studio.mjs?v=17';
+import {createBack, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=17';
 import {PRINTS} from './prints.mjs';
 import {setupFontPicker} from './font-picker.mjs?v=7';
 
@@ -71,7 +71,7 @@ function update(){
     card=draw(state);
     fontError='A selected font could not draw this text. Choose another font to export.';
   }
-  const title={front:DESIGNS[state.design].name,'inside-left':kind==='import' && leftName?leftName:LEFT_DESIGNS[kind],inside:'Inside message',back:'Card back lettering',envelope:'Envelope label'}[panel];
+  const title={front:card.title,'inside-left':kind==='import' && leftName?leftName:LEFT_DESIGNS[kind],inside:'Inside message',back:'Card back lettering',envelope:'Envelope label'}[panel];
   for(const id of Object.keys(panelNames)){
     byId(id+'-controls').hidden=id!==panel;
     byId('show-'+id).setAttribute('aria-pressed',String(id===panel));
@@ -222,6 +222,7 @@ byId('suggestion').addEventListener('change',e=>{
   state.insideGreeting=e.target.value;
   byId('insideGreeting').value=e.target.value;
   update();
+  if(state.insideGreeting===RABBIT_JOKE) announce('Rabbit added to the card front.');
 });
 for(const id of Object.keys(panelNames)){
   byId('show-'+id).addEventListener('click',()=>{

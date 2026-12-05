@@ -1,6 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DEFAULTS, DESIGNS, PALETTES, createCard, renderSVG, sanitise, lettering} from '../studio.mjs';
+import {SUGGESTIONS} from '../inside.mjs';
+
+test('the peckish rabbit joke adds front artwork to the detail pen and survives reopening the card',()=>{
+  const joke=SUGGESTIONS.find(s=>s.label==='Snowmen · A peckish rabbit').message;
+  for(const design of Object.keys(DESIGNS)){
+    const draft={...DEFAULTS,design,greeting:'',subtitle:'',border:false};
+    const plain=createCard(draft);
+    const reopened=sanitise(JSON.parse(JSON.stringify({...draft,insideGreeting:joke})));
+    const withRabbit=createCard(reopened);
+    for(const layer of plain.layers){
+      const single=renderSVG(withRabbit,layer.colour);
+      const withPaths=withRabbit.layers.find(l=>l.colour===layer.colour).paths;
+      if(layer.colour===draft.colours[3]){
+        assert.ok(withPaths.length>layer.paths.length,design+' should have rabbit strokes');
+        assert.deepEqual(withPaths.slice(0,layer.paths.length),layer.paths);
+        assert.ok(renderSVG(withRabbit).includes(single.match(/<g\b[\s\S]*?<\/g>/)[0]));
+        const added=withPaths.slice(layer.paths.length).flat();
+        assert.ok(added.every(([x,y])=>x>8 && x<draft.cardWidth-8 && y>8 && y<draft.cardHeight*.7));
+      }else assert.deepEqual(withPaths,layer.paths);
+    }
+    const other=SUGGESTIONS.find(s=>s.label==='Snowmen · A spare nose').message;
+    assert.equal(renderSVG(createCard({...reopened,insideGreeting:other,personalNote:joke})),renderSVG(plain));
+  }
+});
 
 test('each design produces four usable colour passes inside the measured panel', () => {
   for (const design of Object.keys(DESIGNS)) {

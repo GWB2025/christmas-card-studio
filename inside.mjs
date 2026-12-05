@@ -1,4 +1,4 @@
-import {sanitise, resolveFace, colourName} from './studio.mjs?v=16';
+import {sanitise, resolveFace, colourName, RABBIT_JOKE} from './studio.mjs?v=17';
 import {PRINTS} from './prints.mjs';
 
 export const SUGGESTIONS=[
@@ -11,7 +11,7 @@ export const SUGGESTIONS=[
   {label:'A little humour',message:'May the mince pies last longer\nthan the washing-up!'},
   {label:'Season’s greetings',message:'Warm wishes for the festive season\nand a peaceful year ahead.'},
   {label:'Snowmen · Can you smell carrots?',message:'What did one snowman say to the other?\nCan you smell carrots?'},
-  {label:'Snowmen · A peckish rabbit',message:'What did the rabbit say to the two snowmen?\nAre you going to finish those?'},
+  {label:'Snowmen · A peckish rabbit',message:RABBIT_JOKE},
   {label:'Snowmen · A spare nose',message:'Why was the snowman looking in the veg drawer?\nHe needed a spare nose.'}
 ];
 

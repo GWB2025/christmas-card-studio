@@ -408,6 +408,28 @@ function snowmen(draw){
     sparkle(draw,x,y,r,BLUE);
   }
 }
+// A seated rabbit in profile, looking up towards the carrots. The origin is
+// between its feet. All features use the same pen as the outline.
+export function rabbit(draw,x,y,scale){
+  const pen=(ink,points)=>draw(ink,points.map(([u,v])=>[x+u*scale,y+v*scale]));
+  outline(pen,BLUE,[-4.1,-16.2],
+    [-5.8,-16.3,-7.2,-15.4],[-8,-15.2,-8.8,-15.4],[-9.8,-15.5,-9.2,-14.2],
+    [-8.3,-12,-5.2,-11.4],[-4.5,-10.9,-5.2,-9.6],[-6.2,-7.2,-4.5,-3.1],
+    [-4.2,-2.2,-5.6,-1.9],[-7.6,-1.1,-6.5,-.2],[-5.8,.1,-3,0],
+    [2.7,0],[6.7,-.1,7,-4.2],[9.3,-3.2,9.8,-5.4],[10.3,-7.7,8.1,-7.7],
+    [7.3,-7.6,6.9,-7],[6.9,-11.1,2.3,-13],[.9,-13.5,1,-15.4],
+    [4.6,-19.1,5.2,-22.8],[5.4,-24.6,4,-23.7],[1,-21.9,-1.5,-17.3],
+    [-1.5,-22,-3.4,-25],[-4.8,-27,-4.9,-24.5],[-5.4,-20.8,-4.1,-16.2]);
+  outline(pen,BLUE,[-3.6,-22.5],[-3,-20.5,-3.1,-18.6]);
+  outline(pen,BLUE,[1.3,-18.4],[2.6,-20.3,3.7,-21.5]);
+  pen(BLUE,ring(-5.2,-14.4,.55));
+  pen(BLUE,[[-8.9,-14.7],[-8.3,-14.5]]);
+  outline(pen,BLUE,[-6.7,-12.9],[-8.5,-12.8,-10.8,-13.5]);
+  outline(pen,BLUE,[-6.5,-12.4],[-8.6,-12,-10,-11.6]);
+  outline(pen,BLUE,[4.8,-6.8],[1.2,-8.8,-.1,-5.7],[-.9,-3.9,.3,-2.4],
+    [-1.5,-2,-2.4,-1.8],[-3.6,-1.2,-3,0]);
+  outline(pen,BLUE,[-3.8,-7.4],[-2.8,-5.7,-3.3,-3.3]);
+}
 export const DESIGNS={
   baubles:{name:'Heirloom baubles', draw:baubles},
   wreath:{name:'Woodland wreath', draw:wreath},

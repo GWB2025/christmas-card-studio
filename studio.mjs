@@ -1,7 +1,8 @@
 import {fonts} from './fonts.mjs';
-import {DESIGNS, border} from './designs.mjs?v=16';
+import {DESIGNS, border, rabbit} from './designs.mjs?v=17';
 import {PRINTS} from './prints.mjs';
 export {DESIGNS};
+export const RABBIT_JOKE='What did the rabbit say to the two snowmen?\nAre you going to finish those?';
 export const PALETTES = {
   classic:{name:'Classic Christmas', names:['Antique gold','Fir green','Cranberry red','Midnight blue'], colours:['#ac8034','#205b43','#b4373d','#305a82']},
   three:{name:'Three pens · red, green & blue', names:['Midnight blue','Fir green','Cranberry red','Midnight blue'], colours:['#305a82','#205b43','#b4373d','#305a82']},
@@ -116,6 +117,13 @@ export function createCard(input,faces=null) {
     buckets.get(colour).push(path.map(([x,y])=>[offsetX+x*factor,offsetY+y*factor]));
   };
   DESIGNS[s.design].draw(add);
+  const hasRabbit=s.insideGreeting===RABBIT_JOKE;
+  if(hasRabbit){
+    // The snowmen leave room between them, and the parcels have room above
+    // the smallest gift. Other fronts share an inset below the illustration.
+    const position={snowmen:[77,86,.76],parcels:[120,79,.82]}[s.design]??[131,103,.62];
+    rabbit(add,...position);
+  }
   if(s.border) border((role,path)=>add(role,path,0,0),s.cardWidth/factor,s.cardHeight/factor);
   const missing=new Set();
   let fontNeeded=false;
@@ -141,7 +149,8 @@ export function createCard(input,faces=null) {
   addLine(s.greeting,s.style,2,s.subtitle.trim()?119:123,12.5,121);
   addLine(s.subtitle,s.subtitleFont,1,s.greeting.trim()?132:120,3.3,119,135);
   const layers=[...new Set(s.colours)].filter(c=>buckets.has(c)).map(colour=>({colour,name:colourName(colour),paths:buckets.get(colour)}));
-  return {layers,missing:[...missing],fontNeeded,cardWidth:s.cardWidth,cardHeight:s.cardHeight,width:s.width,design:s.design};
+  const title=DESIGNS[s.design].name+(hasRabbit?' · A peckish rabbit':'');
+  return {layers,missing:[...missing],fontNeeded,cardWidth:s.cardWidth,cardHeight:s.cardHeight,width:s.width,design:s.design,title};
 }
 const n=v=>String(Math.round(v*100)/100);
 const pathData=path=>path.map(([x,y],i)=>(i?'L':'M')+n(x)+' '+n(y)).join('');
@@ -153,6 +162,6 @@ export function renderSVG(card, only=null) {
     return '  <g id="pen-'+(i+1)+'" inkscape:groupmode="layer" inkscape:label="'+label+'" fill="none" stroke="'+layer.colour+'" stroke-width="'+n(card.width)+'" stroke-linecap="round" stroke-linejoin="round">\n'+paths+'\n  </g>';
   }).filter(Boolean);
   const prefix={inside:'Inside right · ',back:'Card back · '}[card.panel]||'';
-  const title=card.panel==='envelope'?'Envelope label':card.panel==='inside-left'?'Inside left · '+(LEFT_DESIGNS[card.leftDesign]||'Imported SVG'):prefix+DESIGNS[card.design].name;
+  const title=card.title??(card.panel==='envelope'?'Envelope label':card.panel==='inside-left'?'Inside left · '+(LEFT_DESIGNS[card.leftDesign]||'Imported SVG'):prefix+DESIGNS[card.design].name);
   return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="'+n(card.cardWidth)+'mm" height="'+n(card.cardHeight)+'mm" viewBox="0 0 '+n(card.cardWidth)+' '+n(card.cardHeight)+'">\n  <title>'+title+'</title>\n'+layers.join('\n')+'\n</svg>\n';
 }
