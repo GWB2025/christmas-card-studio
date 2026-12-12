@@ -1,5 +1,5 @@
 import {fonts} from './fonts.mjs';
-import {DESIGNS, border, rabbit} from './designs.mjs?v=18';
+import {DESIGNS, border, rabbit} from './designs.mjs?v=19';
 import {PRINTS} from './prints.mjs';
 export {DESIGNS};
 export const RABBIT_JOKE='What did the rabbit say to the two snowmen?\nAre you going to finish those?';

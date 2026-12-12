@@ -342,7 +342,7 @@ function snowman(draw){
 }
 // Local coordinates face right. Reflect the second figure so the two carrot
 // tips point towards each other while their feet share the same snowbank.
-function snowFriend(draw,x,y,scale,facing,topHat,showOuterArm=true){
+function snowFriend(draw,x,y,scale,facing,topHat,{showOuterArm=true,surprised=false}={}){
   const pen=(ink,points)=>draw(ink,points.map(([u,v])=>[x+facing*u*scale,y+v*scale]));
   const scarf=topHat?GREEN:RED, hat=topHat?RED:GREEN;
   if(topHat){
@@ -368,8 +368,13 @@ function snowFriend(draw,x,y,scale,facing,topHat,showOuterArm=true){
   outline(pen,BLUE,[8.3,-8.4],[10.3,-6.2,10.5,-2.9]);
   outline(pen,BLUE,[10.6,2.3],[10.2,6.1,6.8,8.6]);
   pen(BLUE,ring(6,-4,.82,1.02));
-  outline(pen,BLUE,[3.3,-6.4],[4.5,topHat?-8.2:-6.8,6.8,-6.7]);
-  for(const [u,v] of [[2.1,3.2],[4,4.6],[6.1,4.9],[7.8,4.2]]) pen(BLUE,ring(u,v,.49));
+  if(surprised){
+    outline(pen,BLUE,[2.8,-6.9],[4.8,-7.4,7.3,-5.8]);
+    pen(BLUE,ring(5.3,4.4,1.15,1.6));
+  }else{
+    outline(pen,BLUE,[3.3,-6.4],[4.5,topHat?-8.2:-6.8,6.8,-6.7]);
+    for(const [u,v] of [[2.1,3.2],[4,4.6],[6.1,4.9],[7.8,4.2]]) pen(BLUE,ring(u,v,.49));
+  }
   // Keep each tapered carrot and its score marks in the same pen pass.
   outline(pen,GOLD,[9.1,-2.4],[13,-3,22,-2.2],[15.3,.9,9.8,1.9],
     [8.5,2.2,8.4,.7],[7.9,-1.4,9.1,-2.4]);
@@ -421,7 +426,7 @@ function dogWithTwig(draw){
 function snowmen(draw,animal){
   const withDog=animal==='dog';
   snowFriend(draw,49,39,1,1,true);
-  snowFriend(draw,101.7,44.6,.88,-1,false,!withDog);
+  snowFriend(draw,101.7,44.6,.88,-1,false,{showOuterArm:!withDog});
   if(withDog) dogWithTwig(draw);
   outline(draw,BLUE,[19,90.8],[28,86.7,37.4,87.8]);
   outline(draw,BLUE,[58.8,89.1],[69.2,87.2,80,89.3],[84.2,90,88.3,89.5]);
@@ -452,6 +457,136 @@ export function rabbit(draw,x,y,scale){
     [-1.5,-2,-2.4,-1.8],[-3.6,-1.2,-3,0]);
   outline(pen,BLUE,[-3.8,-7.4],[-2.8,-5.7,-3.3,-3.3]);
 }
+function fatherChristmas(draw){
+  // The cap folds over to the left, with a pompom clear of the fur trim.
+  outline(draw,RED,[22,29],[23,24,27,21],[21.4,21.6,18.8,25.1],
+    [18.7,16,28.6,15.6],[38.6,14.5,42.4,28.1]);
+  draw(RED,ring(17.9,27.8,2.8));
+  outline(draw,RED,[22.5,28.6],[32.1,25.8,42.3,28],[44.4,28.8,43.5,32.1],
+    [43,33.4,41,32.8],[32,30.5,22.4,33.3],[20.3,33.9,20.3,31.3],[20.1,29.2,22.5,28.6]);
+  outline(draw,RED,[27,21],[29.8,19.2,32.5,20.6]);
+  // Cheeks, twinkling eyes, round nose and the two curls of the moustache.
+  outline(draw,BLUE,[24.1,33.2],[23.9,37],[20.9,35,21.1,38.6],[21.4,40.9,23.6,40.4]);
+  outline(draw,BLUE,[40.9,33.2],[42.1,35.7,41.4,38.3]);
+  for(const x of [31.6,38.4]){
+    outline(draw,BLUE,[x-1.7,34.9],[x,33.2,x+1.4,34.6]);
+    draw(BLUE,ring(x+.3,36.8,.59,.79));
+  }
+  draw(RED,ring(35.5,39.4,2.35,1.7));
+  outline(draw,BLUE,[33,39.9],[30.8,39.3,29,42.1],[27.4,44.3,25.4,42.7],
+    [28.6,48,35.4,41.4],[39.1,45.4,43.6,42.1],[41.3,42.4,40.2,40.9],[39.2,39.7,38,39.9]);
+  outline(draw,BLUE,[33.8,44.7],[35.8,47,37.8,44.5]);
+  outline(draw,BLUE,[23.6,40.4],[21,45.1,25,47.1],[24.5,51,28,51.3],
+    [28.2,55.2,31.7,54.3],[35.2,58.9,39,54.1],[42.7,54.4,42.8,50.6],
+    [46.4,48.8,44.1,45.7],[46.5,40.3,41.4,38.3]);
+  outline(draw,BLUE,[29.4,47.8],[29.8,50,32.1,50.5]);
+  outline(draw,BLUE,[40.4,46.7],[40.4,48.7,38.6,49.2]);
+
+  // Red sleeves, turned-back cuffs and green mittens.
+  outline(draw,RED,[22.6,45.5],[15.2,48.2,15.5,59.2],[20,60.5],[20.8,55,23.5,53.7]);
+  outline(draw,RED,[15.5,59.2],[14.9,62.3],[19.6,63.8],[20,60.5]);
+  outline(draw,GREEN,[15.6,62.9],[14.5,68.6,17.5,68.5],[19.1,68.3,19.2,66.4],
+    [21.3,66.2,19.8,64.1]);
+  outline(draw,RED,[44.6,46.8],[47.2,47.8,48.4,51.3],[50,50.8],[52.3,55.2],
+    [47.6,59.9,45.2,57.2]);
+  draw(RED,[[49.8,51.1],[47.6,52.5],[50,56.8]]);
+  outline(draw,GREEN,[50.4,50.2],[48.6,47.1,50.4,47.1],[51.6,47.3,52.5,48.5],
+    [56.5,44.1,57.4,47.7],[58.2,51.3,52.4,54.5]);
+  // The coat breaks at the belt. Its buckle and tongue share one stroke colour.
+  outline(draw,RED,[23.5,53.7],[21.6,57.3,21.6,60.8]);
+  outline(draw,RED,[43,51.7],[45.6,56.2,46.3,60.8]);
+  draw(RED,ring(35.1,58.4,.77));
+  outline(draw,BLUE,[31.1,61.2],[21.4,60.6],[21.1,64.8],[31.1,65.4]);
+  outline(draw,BLUE,[38.7,61.2],[46.8,60.6],[47.1,64.8],[38.7,65.4]);
+  draw(GOLD,[[31.5,60.6],[38.3,60.6],[38.3,66.1],[31.5,66.1],[31.5,60.6]]);
+  draw(GOLD,[[38.3,63.4],[35.4,63.4]]);
+  outline(draw,RED,[21.4,65.1],[19.8,68.4,19.6,71.4],[33.6,74,49.2,71.3],[49.2,68.8,46.9,65.2]);
+  outline(draw,RED,[19.6,71.4],[18.6,73.8,19.8,75.4],[33,78.3,49.1,75.2],[50.4,73.7,49.2,71.3]);
+  draw(RED,[[35.1,66.7],[35.1,72.4]]);
+  for(const x of [24,38]){
+    outline(draw,BLUE,[x,76.6],[x,82.3],[x-1,86.5,x+1.2,86.5],[x+10.6,86.5],
+      [x+12.7,86.3,x+11.1,84],[x+10.1,82.4,x+6.7,82.1],[x+6.7,76.9]);
+    draw(BLUE,[[x,80.1],[x+6.7,80.1]]);
+  }
+}
+
+function rudolph(draw){
+  // Branching antlers, swept-back ear and forelock.
+  outline(draw,GOLD,[74.6,33.5],[73.2,27,67,25],[61.8,23.3,60.5,18.6]);
+  outline(draw,GOLD,[67,25],[64.9,21.3,65.5,15.6]);
+  outline(draw,GOLD,[71.5,27.9],[69.8,23,71.4,18.9]);
+  outline(draw,GOLD,[78.8,33.4],[79.5,27.6,84.5,24.8],[89,22,89.5,17.2]);
+  outline(draw,GOLD,[84.5,24.8],[84.1,19.5,85.3,14.9]);
+  outline(draw,GOLD,[80.1,29.1],[77.9,25.6,78.5,20.4]);
+  outline(draw,GOLD,[72.9,35.6],[68,29.9,61.7,31.7],[65.1,39.6,71.5,38.3]);
+  outline(draw,GOLD,[65.6,33.8],[68.1,34,70,36.2]);
+  outline(draw,GOLD,[72.9,35.6],[73.9,33.8,76.4,33.7],[75.6,31.5],
+    [78.7,32.7,80.2,35.2],[83.4,35.5,84.7,40.6],[85,42.1,87.1,42.3]);
+  // Eye and a red nose with a glint. Keep the nose detail on the red pass.
+  outline(draw,BLUE,[77,38.2],[78.5,36.7,80.3,37.5]);
+  draw(BLUE,ring(79.5,40.4,1.3,1.6));
+  draw(BLUE,[[80,40.1],[80,41]]);
+  draw(RED,ring(90.3,43.6,3.05,2.78));
+  outline(draw,RED,[88.6,43.5],[88.9,42,90.3,42]);
+  for(const [a,b] of [[[89,39],[88.6,37.3]],[[92.5,39.5],[93.6,37.9]],[[94.1,41.1],[95.5,40.4]]]) draw(RED,[a,b]);
+  outline(draw,GOLD,[89,46.5],[87,51.1,79.9,49],[78.9,51.4,79.3,53.4]);
+  outline(draw,BLUE,[83.1,45.5],[84.5,47.3,86.1,46]);
+  outline(draw,GOLD,[71.5,38.3],[69.3,42.8,71.4,46.5],[72.4,48.3,70.9,51.2]);
+  // Collar, bell, back, rump and tail.
+  outline(draw,GREEN,[70.4,51.1],[74.8,53.8,80.2,53.2],[80.5,56.5],
+    [73.3,57.6,69.1,54.4],[70.4,51.1]);
+  draw(GREEN,ring(81.4,58.6,1.72));
+  draw(GREEN,[[81.4,60.3],[81.4,59]]);
+  outline(draw,GOLD,[69.3,54.9],[67.7,57,61,56.8],[56.6,56.7,55.3,60.7],
+    [53.8,65.5,56,70.3],[57.4,72.6,55.3,76.3],[56.2,83.9]);
+  outline(draw,GOLD,[56.3,58.4],[53.9,54.9,50.6,57.9],[51.1,61.6,54.6,62.3]);
+  outline(draw,GOLD,[79,57.4],[80.8,65.2,77.5,70.1],[77.3,76.2,78.5,83.9]);
+  outline(draw,GOLD,[59.5,83.9],[59.3,77],[63,72.6,63.1,68.3]);
+  outline(draw,GOLD,[63,70.3],[67.1,72.1,72.4,70.9],[74.4,77,75.3,83.9]);
+  // The far legs are set slightly back from the near pair.
+  outline(draw,GOLD,[64.8,71.1],[62.2,77.6],[63.2,82.9]);
+  outline(draw,GOLD,[68.1,71.4],[65.7,77.6],[66.2,82.9]);
+  outline(draw,GOLD,[70.2,71.3],[69.4,77.5],[69.6,82.9]);
+  outline(draw,GOLD,[72.4,70.9],[72.2,82.9]);
+  for(const [x,y,w] of [[56.2,84,3.3],[63.2,83.1,3],[69.6,83.1,2.6],[75.3,84,3.2]]){
+    outline(draw,BLUE,[x,y],[x+w,y],[x+w+1.1,y+.6,x+w+1.2,y+2.5],[x-.3,y+2.5],[x,y]);
+  }
+  for(const [x,y] of [[59.1,61.6],[62.4,60.4],[64.3,63.1],[60.8,64.6]]) draw(GOLD,ring(x,y,.64));
+}
+
+function giftSleigh(draw){
+  // Two parcels sit just inside the curved lip of the sleigh.
+  present(draw,58.8,52.7,12.2,10.8,GREEN,RED,'stripes');
+  present(draw,75.3,58.1,9.8,7.7,BLUE,GOLD,'dots');
+  outline(draw,RED,[54.7,63.9],[65.6,64.3,72.3,66.4],[85.7,69.9,88.2,64],
+    [89.7,59.7,92.3,61.2],[94.6,62.6,92.4,64.8],[91.2,65.8,90.3,64.7]);
+  outline(draw,RED,[54.7,63.9],[57.5,66.1,58.5,72],[59.4,79.3,66.5,79.4],
+    [79,79.4],[88.2,79.4,90.3,64.7]);
+  outline(draw,RED,[57.6,67],[68.3,67.4,73,69.2],[83.3,72,89,68.9]);
+  for(const x of [65,74,82]) sparkle(draw,x,74,1.85,GREEN);
+  for(const x of [65.6,80.8]) draw(GOLD,[[x,79.8],[x-1.6,85.8]]);
+  outline(draw,GOLD,[54.3,85.8],[83.9,85.8],[92.8,85.8,93.6,80.3],
+    [94.2,76.3,91.6,77.5],[90.2,78.2,91,79.8]);
+}
+
+function santaAndRudolph(draw){
+  fatherChristmas(draw);
+  giftSleigh(draw);
+  rudolph((ink,points)=>draw(ink,points.map(([x,y])=>[185.5-x,y])));
+  for(const [x,y,r] of [[49.8,22,1.7],[63,32.8,2.1],[76,19.4,2.5],[87.5,29,1.35],[128,41.5,2]]) sparkle(draw,x,y,r,BLUE);
+  outline(draw,BLUE,[17,90.7],[34.4,89,47.4,90.4]);
+  outline(draw,BLUE,[62.3,90.6],[81.6,89.5,97.4,91]);
+  outline(draw,BLUE,[102.5,90.6],[112,89.1,122.4,90.6]);
+}
+function carrotRequest(draw){
+  fatherChristmas(draw);
+  rudolph(draw);
+  snowFriend(draw,113.5,47.2,.8,-1,false,{surprised:true});
+  for(const [x,y,r] of [[51.4,24.4,2],[57.7,36.5,1.25],[100.8,20,2.35],[129.4,35.6,1.55],[88.5,76.9,1.5]]) sparkle(draw,x,y,r,BLUE);
+  outline(draw,BLUE,[16.4,90.2],[31.3,88.7,46.6,90.2]);
+  outline(draw,BLUE,[52,90.8],[67,89.1,84.2,90.9]);
+  outline(draw,BLUE,[90.3,89.9],[101.3,88.4,121.7,90.4]);
+}
 export const DESIGNS={
   baubles:{name:'Heirloom baubles', draw:baubles},
   wreath:{name:'Woodland wreath', draw:wreath},
@@ -460,7 +595,9 @@ export const DESIGNS={
   parcels:{name:'Parcels under the tree', draw:christmasTree},
   toys:{name:'Toybox express', draw:toyTrain},
   snowman:{name:'Snowman and robin', draw:snowman},
-  snowmen:{name:'Two snowmen, two carrots', draw:snowmen}
+  snowmen:{name:'Two snowmen, two carrots', draw:snowmen},
+  santa:{name:'Santa and Rudolph', draw:santaAndRudolph},
+  carrotRequest:{name:'Santa’s carrot request', draw:carrotRequest}
 };
 export function border(draw,width=150,height=150) {
   const low=7.2,right=width-low,bottom=height-low;

@@ -1,4 +1,4 @@
-import {sanitise, resolveFace, colourName, RABBIT_JOKE, RABBIT_CARD_JOKE, DOG_JOKE} from './studio.mjs?v=18';
+import {sanitise, resolveFace, colourName, RABBIT_JOKE, RABBIT_CARD_JOKE, DOG_JOKE} from './studio.mjs?v=19';
 import {PRINTS} from './prints.mjs';
 
 export const SUGGESTIONS=[
@@ -16,7 +16,12 @@ export const SUGGESTIONS=[
   {label:'Snowmen · A bag of carrots',message:'Why was the snowman\nstaring at a bag of carrots?\nHe was picking his nose!'},
   {label:'Snowmen · The rabbit’s Christmas card',message:RABBIT_CARD_JOKE},
   {label:'Snowmen · Have you asked the dog?',message:DOG_JOKE},
-  {label:'Snowmen · Another scarf!',message:'What did the snowman say\nwhen he opened his\nChristmas present?\n“Another scarf!\nHas nobody noticed\nI haven’t got any trousers?”'}
+  {label:'Snowmen · Another scarf!',message:'What did the snowman say\nwhen he opened his\nChristmas present?\n“Another scarf!\nHas nobody noticed\nI haven’t got any trousers?”'},
+  {label:'Santa · The brake light',front:'santa',message:'“Rudolph, would you mind\ngoing round to the\nback of the sleigh?”\n“Why, Santa?”\n“My brake light’s gone!”'},
+  {label:'Rudolph · A torch for Christmas',front:'santa',message:'What did Rudolph say\nwhen Santa gave him\na torch for Christmas?\n“Have you kept the receipt?”'},
+  {label:'Rudolph · The traffic queue',front:'santa',message:'Why was there a long queue\nof cars behind Rudolph?\nThey were waiting for\nhis nose to turn green!'},
+  {label:'Santa · Parking the sleigh',front:'santa',message:'How much did Santa pay\nto park his sleigh?\nNothing. It was on the house!'},
+  {label:'Santa · I’m using it!',front:'carrotRequest',message:'Santa asked the snowman,\n“Could you leave a carrot\nout for Rudolph?”\n“Certainly not! I’m using it!”'}
 ];
 
 function inkBounds(paths){

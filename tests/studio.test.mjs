@@ -48,6 +48,23 @@ test('the rabbit card and missing arm jokes select the corresponding snowmen art
     assert.deepEqual(cardFor(phrase).layers,plain.layers);
   }
 });
+test('Santa’s sleigh and carrot scenes have separate registered pen passes clear of the lettering',()=>{
+  const settings={...DEFAULTS,greeting:'',subtitle:'',border:false,colours:PALETTES.carrot.colours};
+  for(const design of ['santa','carrotRequest']){
+    assert.ok(Object.hasOwn(DESIGNS,design),design);
+    const front=createCard({...settings,design});
+    assert.equal(front.layers.length,4);
+    const full=renderSVG(front);
+    for(const layer of front.layers){
+      assert.ok(layer.paths.flat().every(([x,y])=>x>=13 && x<=135 && y>=10 && y<96));
+      assert.ok(full.includes(renderSVG(front,layer.colour).match(/<g\b[\s\S]*?<\/g>/)[0]));
+    }
+    assert.equal(createCard({...settings,design,colours:PALETTES.three.colours}).layers.length,3);
+  }
+  const sleigh=createCard({...settings,design:'santa'});
+  const trio=createCard({...settings,design:'carrotRequest'});
+  assert.notDeepEqual(sleigh.layers,trio.layers);
+});
 test('each design produces four usable colour passes inside the measured panel', () => {
   for (const design of Object.keys(DESIGNS)) {
     for (const size of [100, 148, 152.4, 170]) {

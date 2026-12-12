@@ -69,6 +69,31 @@ test('all four favourite jokes fit the measured inside panel with a recipient an
     }
   }
 });
+test('the five Santa jokes fit with a recipient and sign-off and have matching front designs',()=>{
+  const favourites=[
+    ['My brake light’s gone!', 'santa'],
+    ['Have you kept the receipt?', 'santa'],
+    ['nose to turn green!', 'santa'],
+    ['It was on the house!', 'santa'],
+    ['Certainly not! I’m using it!', 'carrotRequest']
+  ];
+  for(const [punchline,front] of favourites){
+    const matches=SUGGESTIONS.filter(s=>s.message.replaceAll('\n',' ').includes(punchline));
+    assert.equal(matches.length,1,punchline);
+    const [joke]=matches;
+    assert.equal(joke.front,front);
+    assert.equal(sanitise({design:joke.front}).design,front);
+    for(const insideGreetingFont of ['sans','script']){
+      const inside=createInside({...DEFAULTS,design:front,insideGreeting:joke.message,insideGreetingFont,
+        recipient:'To Mummy and Daddy,',personalNote:'With love, Grandad'});
+      assert.deepEqual(inside.missing,[]);
+      assert.equal(inside.scale,1);
+      const [left,top,right,bottom]=bounds(inside.layers[0].paths);
+      assert.ok(left>=14 && right<=134 && top>24 && bottom<122);
+      assert.match(renderSVG(inside),/width="148mm" height="146mm"/);
+    }
+  }
+});
 test('blank inside, note only, missing characters and single-pen exports',()=>{
   assert.equal(createInside({...DEFAULTS,insideGreeting:' ',personalNote:''}).layers.length,0);
   assert.equal(createInside({...DEFAULTS,insideGreeting:'',personalNote:'Love'}).layers.length,1);

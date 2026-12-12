@@ -1,5 +1,5 @@
-import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, frontAnimal, renderSVG, sanitise, colourName} from './studio.mjs?v=18';
-import {createBack, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=18';
+import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, frontAnimal, renderSVG, sanitise, colourName} from './studio.mjs?v=19';
+import {createBack, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=19';
 import {PRINTS} from './prints.mjs';
 import {setupFontPicker} from './font-picker.mjs?v=7';
 
@@ -218,10 +218,15 @@ for(const [id,print] of Object.entries(PRINTS)){
 }
 for(const {label,message} of SUGGESTIONS) byId('suggestion').add(new Option(label,message));
 byId('suggestion').addEventListener('change',e=>{
-  if(!e.target.value) return;
-  state.insideGreeting=e.target.value;
-  byId('insideGreeting').value=e.target.value;
+  const selected=SUGGESTIONS.find(s=>s.message===e.target.value);
+  if(!selected) return;
+  state.insideGreeting=selected.message;
+  byId('insideGreeting').value=selected.message;
+  // Pair the artwork only on a deliberate menu choice, so a later change
+  // of front survives editing, switching panels and reopening a saved card.
+  if(selected.front) state.design=selected.front;
   update();
+  if(selected.front) announce('Card front set to “'+DESIGNS[selected.front].name+'”.');
   const animal=frontAnimal(state);
   if(animal) announce(animal==='dog'?'Dog with a twig added to the card front.':'Rabbit added to the card front.');
 });
