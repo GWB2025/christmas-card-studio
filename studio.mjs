@@ -1,8 +1,15 @@
 import {fonts} from './fonts.mjs';
-import {DESIGNS, border, rabbit} from './designs.mjs?v=17';
+import {DESIGNS, border, rabbit} from './designs.mjs?v=18';
 import {PRINTS} from './prints.mjs';
 export {DESIGNS};
 export const RABBIT_JOKE='What did the rabbit say to the two snowmen?\nAre you going to finish those?';
+export const RABBIT_CARD_JOKE='What did the rabbit write\nin his Christmas card\nto the snowman?\n“Wish you were here.\nBring your nose.”';
+export const DOG_JOKE='“I’m sure I had\ntwo arms yesterday.”\n“Have you asked the dog?”';
+export function frontAnimal({design,insideGreeting}){
+  if(insideGreeting===RABBIT_JOKE || insideGreeting===RABBIT_CARD_JOKE) return 'rabbit';
+  if(design==='snowmen' && insideGreeting===DOG_JOKE) return 'dog';
+  return '';
+}
 export const PALETTES = {
   classic:{name:'Classic Christmas', names:['Antique gold','Fir green','Cranberry red','Midnight blue'], colours:['#ac8034','#205b43','#b4373d','#305a82']},
   three:{name:'Three pens · red, green & blue', names:['Midnight blue','Fir green','Cranberry red','Midnight blue'], colours:['#305a82','#205b43','#b4373d','#305a82']},
@@ -116,9 +123,9 @@ export function createCard(input,faces=null) {
     if(!buckets.has(colour)) buckets.set(colour,[]);
     buckets.get(colour).push(path.map(([x,y])=>[offsetX+x*factor,offsetY+y*factor]));
   };
-  DESIGNS[s.design].draw(add);
-  const hasRabbit=s.insideGreeting===RABBIT_JOKE;
-  if(hasRabbit){
+  const animal=frontAnimal(s);
+  DESIGNS[s.design].draw(add,animal);
+  if(animal==='rabbit'){
     // The snowmen leave room between them, and the parcels have room above
     // the smallest gift. Other fronts share an inset below the illustration.
     const position={snowmen:[77,86,.76],parcels:[120,79,.82]}[s.design]??[131,103,.62];
@@ -149,7 +156,8 @@ export function createCard(input,faces=null) {
   addLine(s.greeting,s.style,2,s.subtitle.trim()?119:123,12.5,121);
   addLine(s.subtitle,s.subtitleFont,1,s.greeting.trim()?132:120,3.3,119,135);
   const layers=[...new Set(s.colours)].filter(c=>buckets.has(c)).map(colour=>({colour,name:colourName(colour),paths:buckets.get(colour)}));
-  const title=DESIGNS[s.design].name+(hasRabbit?' · A peckish rabbit':'');
+  const extraTitle={rabbit:'A peckish rabbit',dog:'A dog with a twig'}[animal];
+  const title=DESIGNS[s.design].name+(extraTitle?' · '+extraTitle:'');
   return {layers,missing:[...missing],fontNeeded,cardWidth:s.cardWidth,cardHeight:s.cardHeight,width:s.width,design:s.design,title};
 }
 const n=v=>String(Math.round(v*100)/100);

@@ -42,10 +42,31 @@ test('snowman jokes offer separate setups and punchlines in plot-ready lettering
   assert.ok(jokes.some(({message})=>message==='What did one snowman say to the other?\nCan you smell carrots?'));
   assert.ok(new Set(jokes.map(({message})=>message)).size>=3);
   for(const {message} of jokes){
-    assert.equal(message.split('\n').length,2);
+    assert.ok(message.includes('\n'));
     const inside=createInside({...DEFAULTS,design:'snowmen',insideGreeting:message});
     assert.deepEqual(inside.missing,[]);
     assert.ok(inside.layers[0].paths.length>0);
+  }
+});
+test('all four favourite jokes fit the measured inside panel with a recipient and sign-off',()=>{
+  const favourites=[
+    'Why was the snowman staring at a bag of carrots? He was picking his nose!',
+    'What did the rabbit write in his Christmas card to the snowman? “Wish you were here. Bring your nose.”',
+    '“I’m sure I had two arms yesterday.” “Have you asked the dog?”',
+    'What did the snowman say when he opened his Christmas present? “Another scarf! Has nobody noticed I haven’t got any trousers?”'
+  ];
+  for(const text of favourites){
+    const matches=SUGGESTIONS.filter(s=>s.message.replaceAll('\n',' ')===text);
+    assert.equal(matches.length,1,text);
+    const insideGreeting=matches[0].message;
+    for(const insideGreetingFont of ['sans','script']){
+      const inside=createInside({...DEFAULTS,insideGreeting,insideGreetingFont,recipient:'To Mummy and Daddy,',personalNote:'Love, Grandad'});
+      assert.deepEqual(inside.missing,[]);
+      assert.equal(inside.scale,1);
+      const [left,top,right,bottom]=bounds(inside.layers[0].paths);
+      assert.ok(left>=14 && right<=134 && top>24 && bottom<122);
+      assert.match(renderSVG(inside),/width="148mm" height="146mm"/);
+    }
   }
 });
 test('blank inside, note only, missing characters and single-pen exports',()=>{

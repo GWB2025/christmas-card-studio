@@ -342,7 +342,7 @@ function snowman(draw){
 }
 // Local coordinates face right. Reflect the second figure so the two carrot
 // tips point towards each other while their feet share the same snowbank.
-function snowFriend(draw,x,y,scale,facing,topHat){
+function snowFriend(draw,x,y,scale,facing,topHat,showOuterArm=true){
   const pen=(ink,points)=>draw(ink,points.map(([u,v])=>[x+facing*u*scale,y+v*scale]));
   const scarf=topHat?GREEN:RED, hat=topHat?RED:GREEN;
   if(topHat){
@@ -394,17 +394,39 @@ function snowFriend(draw,x,y,scale,facing,topHat){
   const palm=topHat?[24,14]:[23.8,22.5];
   pen(BLUE,[[15.2,22.3],palm,[palm[0]+2,palm[1]-4.6]]);
   pen(BLUE,[palm,[palm[0]+3.6,palm[1]-1.6]]);
+  if(!showOuterArm) return;
   pen(BLUE,[[-15.9,22.4],[-22.3,18.5],[-27.2,12.3]]);
   pen(BLUE,[[-22.3,18.5],[-27.8,17.4]]);
   pen(BLUE,[[-25.3,14.8],[-24.9,11.8]]);
 }
-function snowmen(draw){
+function dogWithTwig(draw){
+  // Floppy ear, raised tail and outstretched paws, all on the Detail pass.
+  outline(draw,BLUE,[130.6,70.1],[132.9,67.5,134.9,69.1],[135.9,69.8,136,71],
+    [138.2,71.2],[138.6,73.9,135.9,74.2],[134,74.5,133.3,76.5],
+    [132.9,78.1,131.8,79.2],[135.5,80.1],[137.5,80.3,137.1,81.9],
+    [136.6,82.6,135.1,82],[130.5,81],[128.4,79.8,126.9,80.3],
+    [124.4,82.6,121,82.9],[119.1,83.5,119.3,82],[119.6,81.3,120.7,81.2],
+    [122.1,81.1,122.8,79.1],[121.2,77.2,122.2,75.4],
+    [119.5,73.9,119.1,70.1],[119.2,68.1,120.2,69.9],[121.3,72.6,123.8,73.9],
+    [126.1,73,128.8,73.7],[130.2,73.5,130.6,72.3]);
+  outline(draw,BLUE,[130.6,70.1],[128.5,70.4,127.4,72.1],[130.9,73.7,132,70.9]);
+  draw(BLUE,ring(134,70.9,.44));
+  draw(BLUE,[[137.2,71.3],[138,72.1]]);
+  outline(draw,BLUE,[126.2,76.1],[127.7,77.3,126.9,80.3]);
+  outline(draw,BLUE,[132.3,81.5],[133.9,83.6],[134.2,85.2,132.8,84.9],[129.3,80.6]);
+  draw(BLUE,[[134.7,78.5],[137.5,73.7],[139,69.7],[138.5,66.8]]);
+  draw(BLUE,[[139,69.7],[140.6,68.2]]);
+  draw(BLUE,[[136,76.3],[135.3,75.2]]);
+}
+function snowmen(draw,animal){
+  const withDog=animal==='dog';
   snowFriend(draw,49,39,1,1,true);
-  snowFriend(draw,101.7,44.6,.88,-1,false);
+  snowFriend(draw,101.7,44.6,.88,-1,false,!withDog);
+  if(withDog) dogWithTwig(draw);
   outline(draw,BLUE,[19,90.8],[28,86.7,37.4,87.8]);
   outline(draw,BLUE,[58.8,89.1],[69.2,87.2,80,89.3],[84.2,90,88.3,89.5]);
   outline(draw,BLUE,[109.4,88.6],[120.7,86,131,89.2]);
-  for(const [x,y,r] of [[25,31,1.8],[75.5,17.7,2.4],[79.9,33.2,1.15],[123,29.3,1.65],[129,67.3,1.5],[21.9,71,1.25]]){
+  for(const [x,y,r] of [[25,31,1.8],[75.5,17.7,2.4],[79.9,33.2,1.15],[123,29.3,1.65],[129,withDog?55:67.3,1.5],[21.9,71,1.25]]){
     sparkle(draw,x,y,r,BLUE);
   }
 }

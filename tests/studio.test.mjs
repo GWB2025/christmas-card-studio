@@ -26,6 +26,28 @@ test('the peckish rabbit joke adds front artwork to the detail pen and survives 
   }
 });
 
+test('the rabbit card and missing arm jokes select the corresponding snowmen artwork',()=>{
+  const front={...DEFAULTS,design:'snowmen',greeting:'',subtitle:'',border:false};
+  const cardFor=phrase=>{
+    const suggestion=SUGGESTIONS.find(s=>s.message.includes(phrase));
+    assert.ok(suggestion,phrase);
+    return createCard({...front,insideGreeting:suggestion.message});
+  };
+  const rabbit=cardFor('Bring your nose.');
+  assert.deepEqual(rabbit.layers,cardFor('Are you going to finish those?').layers);
+  const dog=cardFor('Have you asked the dog?');
+  const plain=createCard(front);
+  assert.match(dog.title,/dog/i);
+  assert.equal(dog.layers.length,plain.layers.length);
+  assert.deepEqual(dog.layers.slice(0,3),plain.layers.slice(0,3));
+  const detail=dog.layers.at(-1);
+  assert.ok(detail.paths.length>plain.layers.at(-1).paths.length);
+  assert.ok(detail.paths.flat().every(([x,y])=>x>8 && x<140 && y>8 && y<100));
+  assert.ok(renderSVG(dog).includes(renderSVG(dog,detail.colour).match(/<g\b[\s\S]*?<\/g>/)[0]));
+  for(const phrase of ['picking his nose','Another scarf!']){
+    assert.deepEqual(cardFor(phrase).layers,plain.layers);
+  }
+});
 test('each design produces four usable colour passes inside the measured panel', () => {
   for (const design of Object.keys(DESIGNS)) {
     for (const size of [100, 148, 152.4, 170]) {

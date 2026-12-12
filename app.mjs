@@ -1,5 +1,5 @@
-import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, RABBIT_JOKE, renderSVG, sanitise, colourName} from './studio.mjs?v=17';
-import {createBack, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=17';
+import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, frontAnimal, renderSVG, sanitise, colourName} from './studio.mjs?v=18';
+import {createBack, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=18';
 import {PRINTS} from './prints.mjs';
 import {setupFontPicker} from './font-picker.mjs?v=7';
 
@@ -222,7 +222,8 @@ byId('suggestion').addEventListener('change',e=>{
   state.insideGreeting=e.target.value;
   byId('insideGreeting').value=e.target.value;
   update();
-  if(state.insideGreeting===RABBIT_JOKE) announce('Rabbit added to the card front.');
+  const animal=frontAnimal(state);
+  if(animal) announce(animal==='dog'?'Dog with a twig added to the card front.':'Rabbit added to the card front.');
 });
 for(const id of Object.keys(panelNames)){
   byId('show-'+id).addEventListener('click',()=>{

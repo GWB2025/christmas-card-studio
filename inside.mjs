@@ -1,4 +1,4 @@
-import {sanitise, resolveFace, colourName, RABBIT_JOKE} from './studio.mjs?v=17';
+import {sanitise, resolveFace, colourName, RABBIT_JOKE, RABBIT_CARD_JOKE, DOG_JOKE} from './studio.mjs?v=18';
 import {PRINTS} from './prints.mjs';
 
 export const SUGGESTIONS=[
@@ -12,7 +12,11 @@ export const SUGGESTIONS=[
   {label:'Season’s greetings',message:'Warm wishes for the festive season\nand a peaceful year ahead.'},
   {label:'Snowmen · Can you smell carrots?',message:'What did one snowman say to the other?\nCan you smell carrots?'},
   {label:'Snowmen · A peckish rabbit',message:RABBIT_JOKE},
-  {label:'Snowmen · A spare nose',message:'Why was the snowman looking in the veg drawer?\nHe needed a spare nose.'}
+  {label:'Snowmen · A spare nose',message:'Why was the snowman looking in the veg drawer?\nHe needed a spare nose.'},
+  {label:'Snowmen · A bag of carrots',message:'Why was the snowman\nstaring at a bag of carrots?\nHe was picking his nose!'},
+  {label:'Snowmen · The rabbit’s Christmas card',message:RABBIT_CARD_JOKE},
+  {label:'Snowmen · Have you asked the dog?',message:DOG_JOKE},
+  {label:'Snowmen · Another scarf!',message:'What did the snowman say\nwhen he opened his\nChristmas present?\n“Another scarf!\nHas nobody noticed\nI haven’t got any trousers?”'}
 ];
 
 function inkBounds(paths){
