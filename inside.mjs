@@ -1,4 +1,5 @@
-import {sanitise, resolveFace, colourName, RABBIT_JOKE, RABBIT_CARD_JOKE, DOG_JOKE} from './studio.mjs?v=19';
+import {sanitise, resolveFace, colourName, RABBIT_JOKE, RABBIT_CARD_JOKE, DOG_JOKE} from './studio.mjs?v=20';
+import {CRACKERS} from './crackers.mjs?v=20';
 import {PRINTS} from './prints.mjs';
 
 export const SUGGESTIONS=[
@@ -21,7 +22,8 @@ export const SUGGESTIONS=[
   {label:'Rudolph · A torch for Christmas',front:'santa',message:'What did Rudolph say\nwhen Santa gave him\na torch for Christmas?\n“Have you kept the receipt?”'},
   {label:'Rudolph · The traffic queue',front:'santa',message:'Why was there a long queue\nof cars behind Rudolph?\nThey were waiting for\nhis nose to turn green!'},
   {label:'Santa · Parking the sleigh',front:'santa',message:'How much did Santa pay\nto park his sleigh?\nNothing. It was on the house!'},
-  {label:'Santa · I’m using it!',front:'carrotRequest',message:'Santa asked the snowman,\n“Could you leave a carrot\nout for Rudolph?”\n“Certainly not! I’m using it!”'}
+  {label:'Santa · I’m using it!',front:'carrotRequest',message:'Santa asked the snowman,\n“Could you leave a carrot\nout for Rudolph?”\n“Certainly not! I’m using it!”'},
+  ...Object.entries(CRACKERS).map(([front,{name,joke}])=>({front,label:'Cracker · '+name,message:joke}))
 ];
 
 function inkBounds(paths){

@@ -510,7 +510,7 @@ function fatherChristmas(draw){
   }
 }
 
-function rudolph(draw){
+function rudolph(draw,glowing=true){
   // Branching antlers, swept-back ear and forelock.
   outline(draw,GOLD,[74.6,33.5],[73.2,27,67,25],[61.8,23.3,60.5,18.6]);
   outline(draw,GOLD,[67,25],[64.9,21.3,65.5,15.6]);
@@ -522,13 +522,16 @@ function rudolph(draw){
   outline(draw,GOLD,[65.6,33.8],[68.1,34,70,36.2]);
   outline(draw,GOLD,[72.9,35.6],[73.9,33.8,76.4,33.7],[75.6,31.5],
     [78.7,32.7,80.2,35.2],[83.4,35.5,84.7,40.6],[85,42.1,87.1,42.3]);
-  // Eye and a red nose with a glint. Keep the nose detail on the red pass.
+  // Keep the glint on the same pen pass as the nose.
   outline(draw,BLUE,[77,38.2],[78.5,36.7,80.3,37.5]);
   draw(BLUE,ring(79.5,40.4,1.3,1.6));
   draw(BLUE,[[80,40.1],[80,41]]);
-  draw(RED,ring(90.3,43.6,3.05,2.78));
-  outline(draw,RED,[88.6,43.5],[88.9,42,90.3,42]);
-  for(const [a,b] of [[[89,39],[88.6,37.3]],[[92.5,39.5],[93.6,37.9]],[[94.1,41.1],[95.5,40.4]]]) draw(RED,[a,b]);
+  const nose=glowing?RED:BLUE;
+  draw(nose,ring(90.3,43.6,3.05,2.78));
+  outline(draw,nose,[88.6,43.5],[88.9,42,90.3,42]);
+  if(glowing){
+    for(const [a,b] of [[[89,39],[88.6,37.3]],[[92.5,39.5],[93.6,37.9]],[[94.1,41.1],[95.5,40.4]]]) draw(RED,[a,b]);
+  }
   outline(draw,GOLD,[89,46.5],[87,51.1,79.9,49],[78.9,51.4,79.3,53.4]);
   outline(draw,BLUE,[83.1,45.5],[84.5,47.3,86.1,46]);
   outline(draw,GOLD,[71.5,38.3],[69.3,42.8,71.4,46.5],[72.4,48.3,70.9,51.2]);
@@ -587,6 +590,7 @@ function carrotRequest(draw){
   outline(draw,BLUE,[52,90.8],[67,89.1,84.2,90.9]);
   outline(draw,BLUE,[90.3,89.9],[101.3,88.4,121.7,90.4]);
 }
+export {GOLD,GREEN,RED,BLUE,ring,outline,sparkle,star,leaf,berry,rudolph,polar,seq};
 export const DESIGNS={
   baubles:{name:'Heirloom baubles', draw:baubles},
   wreath:{name:'Woodland wreath', draw:wreath},

@@ -7,9 +7,9 @@
   <meta name="description" content="Design a Christmas card for a pen plotter. Personalise the artwork and lettering, then export a true-size, colour-separated SVG.">
   <title>Christmas Card Studio · Winter Post</title>
   <link rel="icon" href="./stamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=13">
+  <link rel="stylesheet" href="./styles.css?v=20">
   <script src="./vendor/opentype.min.js" defer></script>
-  <script type="module" src="./app.mjs?v=19"></script>
+  <script type="module" src="./app.mjs?v=20"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -47,7 +47,11 @@
     </section>
     <aside class="editor panel" aria-labelledby="editor-title">
       <header class="panel-head"><h2 id="editor-title">Card editor</h2><svg class="ico head-icon" aria-hidden="true"><use href="#i-sliders"/></svg></header>
-      <div id="front-controls"><div class="block design-block"><h3 class="label">Design library</h3><div id="designs" class="design-grid" role="group" aria-label="Card designs"></div></div>
+      <div id="front-controls"><div class="block design-block"><h3 class="label">Design library</h3>
+        <div id="designs" class="design-grid" role="group" aria-label="Card designs">
+          <button type="button" class="soft" id="matching-joke" hidden>Use matching joke inside</button>
+        </div>
+      </div>
       <div class="block">
         <div class="section-line"><h3 class="label">Lettering</h3></div>
         <div class="fields">
@@ -97,7 +101,7 @@
         <div class="block inside-fields">
           <h3 class="label">Inside greeting</h3>
           <label>Message suggestions<select id="suggestion"><option value="">Choose a Christmas message…</option></select></label>
-          <label>Greeting message<textarea id="insideGreeting" rows="3" maxlength="240"></textarea></label>
+          <label>Greeting message<textarea id="insideGreeting" rows="4" maxlength="240"></textarea></label>
           <label>Greeting font<select id="insideGreetingFont" data-font><option value="sans">Simple print</option><option value="script">Studio script</option></select></label>
         </div>
         <div class="block inside-fields">

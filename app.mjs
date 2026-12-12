@@ -1,5 +1,5 @@
-import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, frontAnimal, renderSVG, sanitise, colourName} from './studio.mjs?v=19';
-import {createBack, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=19';
+import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, frontAnimal, renderSVG, sanitise, colourName} from './studio.mjs?v=20';
+import {createBack, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=20';
 import {PRINTS} from './prints.mjs';
 import {setupFontPicker} from './font-picker.mjs?v=7';
 
@@ -40,7 +40,7 @@ function setupLibrary(){
     image.removeAttribute('width'); image.removeAttribute('height'); image.setAttribute('aria-hidden','true');
     button.append(document.importNode(image,true),document.createTextNode(design.name));
     button.addEventListener('click',()=>{state.design=id; update();});
-    byId('designs').append(button);
+    byId('matching-joke').before(button);
   }
 }
 function setupPalette(){
@@ -150,7 +150,10 @@ function update(){
     label.querySelector('input').value=colour;
     label.querySelector('.dot').style.setProperty('--swatch',colour);
   });
-  for(const b of byId('designs').children) b.setAttribute('aria-pressed',String(b.dataset.design===state.design));
+  for(const b of byId('designs').querySelectorAll('[data-design]')) b.setAttribute('aria-pressed',String(b.dataset.design===state.design));
+  const joke=DESIGNS[state.design].joke;
+  byId('matching-joke').hidden=!joke;
+  byId('matching-joke').textContent=state.insideGreeting===joke?'View joke inside':'Use matching joke inside';
   save();
 }
 const exportUrls=[];
@@ -217,6 +220,14 @@ for(const [id,print] of Object.entries(PRINTS)){
   byId('print-choices').append(button);
 }
 for(const {label,message} of SUGGESTIONS) byId('suggestion').add(new Option(label,message));
+byId('matching-joke').addEventListener('click',()=>{
+  const message=DESIGNS[state.design].joke;
+  if(!message) return;
+  state.insideGreeting=message;
+  byId('insideGreeting').value=byId('suggestion').value=message;
+  byId('show-inside').click();
+  byId('suggestion').focus();
+});
 byId('suggestion').addEventListener('change',e=>{
   const selected=SUGGESTIONS.find(s=>s.message===e.target.value);
   if(!selected) return;

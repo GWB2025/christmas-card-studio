@@ -2,7 +2,9 @@
 
 [Open the Winter Post workbench](https://gwb2025.github.io/christmas-card-studio/)
 
-Design a Christmas card front for a pen plotter. Choose from ten designs, including Parcels under the tree, Toybox express and **Two snowmen, two carrots**. Edit two lines of stroke lettering and choose a pen for each of the four colour roles. Choose **Three pens · red, green & blue** for a three-pen plot, or **Classic Christmas** to add gold. Matching colours share a single pen pass.
+Design a Christmas card front for a pen plotter. Choose from 17 designs, including Parcels under the tree, Toybox express and **Two snowmen, two carrots**. Edit two lines of stroke lettering and choose a pen for each of the four colour roles. Choose **Three pens · red, green & blue** for a three-pen plot, or **Classic Christmas** to add gold. Matching colours share a single pen pass.
+
+Choose a **Cracker** entry under **Inside right → Message suggestions** to set both the joke and its illustration. The seven designs are **The knitting tree**, **Two deer**, **A mince spy**, **Lost in the Sahara**, **Stick with me**, **An abdominal snowman** and **Sandy Claws**. You can also start with the illustration in the design library, then choose **Use matching joke inside** to replace the greeting. The recipient and handwritten note stay in place. Choosing a different front on its own leaves the greeting unchanged.
 
 Under **Inside right → Message suggestions**, the Santa and Rudolph jokes select a matching front. **Santa · I’m using it!** pairs with **Santa’s carrot request**, where Rudolph has his eye on the snowman’s nose. The other four select **Santa and Rudolph** with a sleigh full of presents. You can choose a different illustration afterwards under **Card front → Design library**.
 

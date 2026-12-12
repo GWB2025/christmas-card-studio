@@ -44,3 +44,9 @@ dialog{border:1px solid #8b9c89;border-radius:8px;padding:0;width:min(435px,calc
 #left-scale-label{margin-inline-start:.4em}
 
 #back-controls label.check{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer}
+
+/* Keep the artwork in view while browsing the longer two-column library. */
+@media (min-width:736px) and (min-height:650px){
+  .preview{position:sticky;top:10px}
+  .paper-wrap{max-width:calc(100vh - 240px)}
+}

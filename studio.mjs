@@ -1,7 +1,8 @@
 import {fonts} from './fonts.mjs';
-import {DESIGNS, border, rabbit} from './designs.mjs?v=19';
+import {DESIGNS as traditionalDesigns, border, rabbit} from './designs.mjs?v=20';
+import {CRACKERS} from './crackers.mjs?v=20';
 import {PRINTS} from './prints.mjs';
-export {DESIGNS};
+export const DESIGNS={...traditionalDesigns,...CRACKERS};
 export const RABBIT_JOKE='What did the rabbit say to the two snowmen?\nAre you going to finish those?';
 export const RABBIT_CARD_JOKE='What did the rabbit write\nin his Christmas card\nto the snowman?\n“Wish you were here.\nBring your nose.”';
 export const DOG_JOKE='“I’m sure I had\ntwo arms yesterday.”\n“Have you asked the dog?”';
