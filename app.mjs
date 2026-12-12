@@ -1,5 +1,6 @@
-import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, frontAnimal, renderSVG, sanitise, colourName} from './studio.mjs?v=20';
-import {createBack, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=20';
+import {createCard, DEFAULTS, GRANDAD_LICENCE, DESIGNS, LEFT_DESIGNS, PALETTES, ROLE_NAMES, frontAnimal, renderSVG, sanitise, colourName} from './studio.mjs?v=21';
+import {createBack, createAnswer, createInside, createEnvelope, SUGGESTIONS} from './inside.mjs?v=21';
+import {NOTICES,PUZZLES} from './puzzle-book.mjs?v=21';
 import {PRINTS} from './prints.mjs';
 import {setupFontPicker} from './font-picker.mjs?v=7';
 
@@ -71,7 +72,8 @@ function update(){
     card=draw(state);
     fontError='A selected font could not draw this text. Choose another font to export.';
   }
-  const title={front:card.title,'inside-left':kind==='import' && leftName?leftName:LEFT_DESIGNS[kind],inside:'Inside message',back:'Card back lettering',envelope:'Envelope label'}[panel];
+  const puzzle=PUZZLES[state.backPuzzle];
+  const title={front:card.title,'inside-left':kind==='import' && leftName?leftName:LEFT_DESIGNS[kind],inside:'Inside message',back:puzzle?.title??'Card back lettering',envelope:'Envelope label'}[panel];
   for(const id of Object.keys(panelNames)){
     byId(id+'-controls').hidden=id!==panel;
     byId('show-'+id).setAttribute('aria-pressed',String(id===panel));
@@ -108,14 +110,23 @@ function update(){
     'inside-left':'Inside left. '+title+(kind==='drawing' && leftName?'. '+leftName:''),
     inside:'Inside right. '+[state.recipient,state.insideGreeting,state.personalNote].filter(Boolean).join(' ')+printLabel,
     envelope:'Envelope. '+state.envelopeText,
-    back:['Card back.',state.backTop,state.backMiddle,state.backBottom,state.backLicenceEnabled?state.backLicence:''].filter(Boolean).join(' ')
+    back:['Card back.',state.backTop,puzzle?.title??state.backMiddle,state.backBottom,state.backLicenceEnabled?state.backLicence:''].filter(Boolean).join(' ')
   };
   byId('art').setAttribute('aria-label',description[panel]);
   byId('active-title').textContent=title;
   byId('panel-caption').textContent=panelNames[panel];
   byId('open-export').disabled=!card.layers.length||Boolean(card.fontNeeded);
   if(panel==='back'){
+    byId('view-solution').hidden=!puzzle;
+    byId('backMiddle').closest('label').hidden=!!puzzle;
+    byId('puzzle-help').textContent=puzzle?
+      (state.backMiddle.trim()?'Choose “No puzzle” to restore your middle message. ':'')+
+      'The card uses one pen. Download the answer separately under “View solution”.':
+      'Choose a Sudoku, mini cryptic, word search or maze for the recipient to solve.';
     byId('back-licence-fields').hidden=!state.backLicenceEnabled;
+    const notice=NOTICES.find(n=>n.text===state.backLicence);
+    byId('back-notice').value=notice?.text??'';
+    if(!notice) state.backOwn=state.backLicence;
     byId('restore-licence').disabled=state.backLicence===GRANDAD_LICENCE;
   }
   if(inside){
@@ -133,7 +144,9 @@ function update(){
   if(card.fontNeeded) messages.push(fontError||'A selected font is unavailable. Import it again or choose another font to export.');
   else if(left && !card.layers.length && kind==='drawing') messages.push('Import a child’s drawing as an SVG to add the keepsake.');
   else if(envelope && !card.layers.length) messages.push('Enter a name, address or message to export the envelope.');
-  else if(!card.layers.length && !left) messages.push(inside?'Add a recipient, greeting, note or sign-off icon to export this panel.':'Enter a back message or include Grandad’s licence to export this panel.');
+  else if(!card.layers.length && !left) messages.push(inside?'Add a recipient, greeting, note or sign-off icon to export this panel.':'Add a message, puzzle or small print to export the back.');
+  if(card.puzzleScale<.8 || card.puzzleScale && card.width>.6*card.puzzleScale)
+    messages.push('Fine puzzle details may be hard to read. Try a finer pen or leave more room for the puzzle.');
   if(card.missing.length) messages.push('Characters unavailable in this font: '+card.missing.join(' '));
   if(card.scale<.98) messages.push('Lettering reduced to '+Math.round(card.scale*100)+'% to fit the panel.');
   const warning=byId(panel==='front'?'text-note':panel+'-note');
@@ -157,16 +170,22 @@ function update(){
   save();
 }
 const exportUrls=[];
-function prepareDownload(link,layer=null){
-  const part=layer?'pen-'+(card.layers.indexOf(layer)+1)+'-'+layer.name.replace('#','').replaceAll(' ','-').toLowerCase():'all-pens';
-  const data=renderSVG(card,layer?.colour);
+function attachSVG(link,data,filename){
   const url=URL.createObjectURL(new Blob([data],{type:'image/svg+xml;charset=utf-8'}));
   exportUrls.push(url);
   link.href=url;
+  link.download=filename;
+}
+function clearDownloads(){
+  for(const url of exportUrls.splice(0)) URL.revokeObjectURL(url);
+}
+function prepareDownload(link,layer=null){
+  const part=layer?'pen-'+(card.layers.indexOf(layer)+1)+'-'+layer.name.replace('#','').replaceAll(' ','-').toLowerCase():'all-pens';
   let side=panel==='front'?'':'-'+panel;
   if(panel==='inside-left' && state.leftDesign!=='import') side+='-'+state.leftDesign;
+  if(panel==='back' && state.backPuzzle!=='none') side+='-'+state.backPuzzle;
   const subject=panel==='envelope'?'envelope':state.design+side;
-  link.download='winter-post-'+subject+'-'+card.cardWidth+'x'+card.cardHeight+'mm-'+part+'.svg';
+  attachSVG(link,renderSVG(card,layer?.colour),'winter-post-'+subject+'-'+card.cardWidth+'x'+card.cardHeight+'mm-'+part+'.svg');
   link.onclick=()=>{
     const message='Download requested · '+(layer?layer.name:panelNames[panel]);
     byId('export-result').textContent=message;
@@ -183,11 +202,11 @@ function openExport(){
       input.focus(); input.reportValidity(); return;
     }
   }
-  for(const url of exportUrls.splice(0)) URL.revokeObjectURL(url);
+  clearDownloads();
   prepareDownload(byId('whole'));
   byId('export-result').textContent='';
   byId('export-panel-name').textContent=panelNames[panel]+' · all pens';
-  byId('export-spec').textContent=(panel==='inside-left'?LEFT_DESIGNS[state.leftDesign]:panel==='front'?DESIGNS[state.design].name:panelNames[panel])+' · '+card.cardWidth+' × '+card.cardHeight+' mm';
+  byId('export-spec').textContent=(panel==='inside-left'?LEFT_DESIGNS[state.leftDesign]:panel==='front'?DESIGNS[state.design].name:panel==='back' && card.title?card.title:panelNames[panel])+' · '+card.cardWidth+' × '+card.cardHeight+' mm';
   const list=byId('passes');list.replaceChildren();
   card.layers.forEach((layer,i)=>{
     const button=document.createElement('a'), number=document.createElement('span');
@@ -274,14 +293,46 @@ for(const id of ['envelopeText','envelopeWidth','envelopeHeight','envelopeSize',
   });
 }
 byId('suggestion').value=SUGGESTIONS.some(s=>s.message===state.insideGreeting)?state.insideGreeting:'';
+for(const [id,puzzle] of Object.entries(PUZZLES)) byId('backPuzzle').add(new Option(puzzle.title,id));
+byId('backPuzzle').value=state.backPuzzle;
+byId('backPuzzle').addEventListener('change',event=>{
+  state.backPuzzle=event.target.value;
+  update();
+});
+byId('view-solution').addEventListener('click',()=>{
+  const puzzle=PUZZLES[state.backPuzzle];
+  if(!puzzle) return;
+  const answer=createAnswer(state),svg=renderSVG(answer);
+  byId('answer-heading').textContent='Solution · '+puzzle.title;
+  byId('solution-art').innerHTML=svg;
+  byId('solution-art').setAttribute('aria-label',answer.title);
+  const parsing=byId('solution-parsing');
+  parsing.replaceChildren();
+  puzzle.clues?.forEach(({number,answer,explanation},i)=>{
+    const row=document.createElement('p'),name=document.createElement('strong');
+    name.textContent=number+(i<3?' across':' down')+' · '+answer;
+    row.append(name,' — '+explanation);
+    parsing.append(row);
+  });
+  clearDownloads();
+  attachSVG(byId('answer-download'),svg,'winter-post-'+state.backPuzzle+'-solution-'+answer.cardWidth+'x'+answer.cardHeight+'mm.svg');
+  byId('solution-dialog').showModal();
+  byId('solution-dialog').scrollTop=0;
+});
+for(const notice of NOTICES) byId('back-notice').add(new Option(notice.label,notice.text));
+function setNotice(text){
+  state.backLicence=text;
+  byId('backLicence').value=text;
+  update();
+}
+byId('back-notice').addEventListener('change',event=>setNotice(event.target.value||state.backOwn));
 byId('backLicenceEnabled').checked=state.backLicenceEnabled;
 byId('backLicenceEnabled').addEventListener('change',event=>{
   state.backLicenceEnabled=event.target.checked;update();
 });
 byId('restore-licence').addEventListener('click',()=>{
-  state.backLicence=GRANDAD_LICENCE;
-  byId('backLicence').value=GRANDAD_LICENCE;
-  update();announce('Standard licence wording restored.');
+  setNotice(GRANDAD_LICENCE);
+  announce('Grandad’s original licence restored.');
 });
 byId('border').checked=state.border;
 byId('border').addEventListener('change',event=>{state.border=event.target.checked;update();});

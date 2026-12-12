@@ -48,7 +48,11 @@ Export the front and inside as separate panel-sized SVGs. With the card open and
 
 Choose **Card back** and enter a **Top message**, **Middle message** and **Bottom message** in any combination. Each message is centred and drawn with the Detail pen in your chosen back font. Return starts a new line. Messages wrap and scale to keep them apart, with a 12 mm margin at the top and bottom.
 
-**Include Grandad’s Christmas licence** adds editable small print below the bottom message. **Restore standard wording** brings back the mince-pie clause. New cards start with the licence enabled. When you open a card saved with the earlier single-message editor, its text stays in its original position and you can tick the licence to add it.
+Under **Small print**, tick **Include on card** and choose one of 17 **Witty notices**. Licences, recycling tips, resale restrictions, warranties and plotter jokes appear below the bottom message. Edit any notice or select **My own wording** to return to your last custom version. **Restore Grandad’s original licence** brings back the mince-pie clause.
+
+**Boxing Day puzzles** offers two editions each of 9 × 9 Sudoku, 4 × 4 junior Sudoku, a six-clue mini cryptic crossword, a Christmas word search and a maze. The puzzle uses the middle of the back. Choose **No puzzle** to bring your middle message back. Short top and bottom messages leave more room for writing in the grid. The puzzle uses simple stroke lettering and the same Detail pen as the rest of the back.
+
+Choose **View solution** to check the answer and see explanations for the cryptic clues. **Download solution SVG** saves a separate answer sheet with the answers in the Accent colour. The normal back export always contains the unsolved puzzle. Both filenames include the puzzle ID so you can match them later.
 
 Choose **Export SVG → Card back · all pens**. Turn the folded card over from left to right and place it back on the carrier with the outside back facing up, the fold on the right and its top-left corner at the drawing origin. Use **Keep original size and position**.
 

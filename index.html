@@ -7,9 +7,9 @@
   <meta name="description" content="Design a Christmas card for a pen plotter. Personalise the artwork and lettering, then export a true-size, colour-separated SVG.">
   <title>Christmas Card Studio · Winter Post</title>
   <link rel="icon" href="./stamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=20">
+  <link rel="stylesheet" href="./styles.css?v=21">
   <script src="./vendor/opentype.min.js" defer></script>
-  <script type="module" src="./app.mjs?v=20"></script>
+  <script type="module" src="./app.mjs?v=21"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -116,18 +116,30 @@
       </div>
       <div id="back-controls" hidden>
         <div class="block inside-fields">
+          <div class="back-heading"><h3 class="label">Boxing Day puzzles</h3>
+            <button type="button" class="soft" id="view-solution" aria-haspopup="dialog" hidden>View solution</button>
+          </div>
+          <label>Puzzle in the middle<select id="backPuzzle"><option value="none">No puzzle</option></select></label>
+          <small id="puzzle-help">Choose a Sudoku, mini cryptic, word search or maze for the recipient to solve.</small>
+          <p class="warning" id="back-note" role="status" hidden></p>
+        </div>
+        <div class="block inside-fields">
+          <div class="back-heading"><h3 class="label">Small print</h3>
+            <label class="check"><input id="backLicenceEnabled" type="checkbox" aria-controls="back-licence-fields">Include on card</label>
+          </div>
+          <div class="inside-fields" id="back-licence-fields" hidden>
+            <label>Witty notices<select id="back-notice"><option value="">My own wording</option></select></label>
+            <label>Wording<textarea id="backLicence" rows="5" maxlength="500" placeholder="Add your own small print"></textarea></label>
+            <button type="button" class="soft" id="restore-licence">Restore Grandad’s original licence</button>
+          </div>
+        </div>
+        <div class="block inside-fields">
           <h3 class="label">Card back lettering</h3>
           <label>Top message<textarea id="backTop" rows="2" maxlength="500" placeholder="Add a message at the top"></textarea></label>
           <label>Middle message<textarea id="backMiddle" rows="2" maxlength="500" placeholder="Add a message in the middle"></textarea></label>
           <label>Bottom message<textarea id="backBottom" rows="2" maxlength="500" placeholder="Add a message at the bottom"></textarea></label>
-          <label class="check"><input id="backLicenceEnabled" type="checkbox" aria-controls="back-licence-fields">Include Grandad’s Christmas licence</label>
-          <div class="inside-fields" id="back-licence-fields" hidden>
-            <label>Licence wording<textarea id="backLicence" rows="5" maxlength="500"></textarea></label>
-            <button type="button" class="soft" id="restore-licence">Restore standard wording</button>
-            <small>The licence appears in small print below the bottom message.</small>
-          </div>
           <label>Back font<select id="backFont" data-font><option value="sans">Simple print</option><option value="script">Studio script</option></select></label>
-          <p class="warning" id="back-note" role="status" hidden></p>
+          <small>The back font applies to messages and small print. Puzzles use simple print.</small>
         </div>
       </div>
       <div id="envelope-controls" hidden>
@@ -179,13 +191,22 @@
   <div class="dialog-body"><p id="export-spec"></p><a class="export-all" id="whole" download><svg class="ico"><use href="#i-layers"/></svg><span><strong id="export-panel-name">Card front</strong><small>All pens in one layered SVG</small></span><svg class="ico"><use href="#i-download"/></svg></a>
   <h3 class="label">Individual pen passes</h3><div id="passes"></div><p id="export-result" role="status"></p><p class="note">Each file uses the same page coordinates. Keep the paper and plotter origin fixed between passes.</p></div>
 </dialog>
+<dialog id="solution-dialog" aria-labelledby="answer-heading">
+  <div class="dialog-head"><h2 id="answer-heading">Puzzle solution</h2><button class="close" aria-label="Close solution"><svg class="ico"><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body">
+    <div id="solution-art" role="img"></div>
+    <a class="export-all" id="answer-download" download><svg class="ico"><use href="#i-download"/></svg><span><strong>Download solution SVG</strong><small>Separate from the card back</small></span></a>
+    <div id="solution-parsing"></div>
+  </div>
+</dialog>
 <dialog id="guide-dialog" aria-labelledby="guide-title"><div class="dialog-head"><h2 id="guide-title">Plotting guide</h2><button class="close" aria-label="Close plotting guide"><svg class="ico"><use href="#i-close"/></svg></button></div>
 <div class="dialog-body steps">
   <h3>Measure the folded front</h3><p>The Craft UK preset is 148 mm wide by 146 mm high. For another blank, enter its folded width and height under <b>Card &amp; pen settings</b>. Each SVG covers one folded panel.</p>
   <h3>Position the card</h3><p>Fold the blank with the front facing up and the fold on the left. Secure it square to the carrier and align its top-left corner with the drawing origin. Check the raised pen clears both layers of the 300 gsm stock.</p>
   <h3>Plot the inside left panel</h3><p>Choose a design in <b>Inside left</b>. Personalise the train ticket or station names, choose the parcel, or import a drawing with an optional handwritten caption. Export this panel at actual size. Open the card inside-up with the fold to the right of the artwork. Align the outer top-left corner of the left panel with the drawing origin. Support the other half clear of the carriage.</p>
   <h3>Plot the inside right panel</h3><p>Choose <b>Inside right</b> to edit and export the greeting and handwritten note. Open the card with its inside facing up. Align the top of the crease with the drawing origin, with the writing panel to the right. Support the left panel clear of the carriage. If the open blank does not fit, plot a separate insert.</p>
-  <h3>Plot the outside back</h3><p>Choose <b>Card back</b>, enter text in any of the three positions and export its SVG. Turn the folded card over from left to right so the back faces up, the fold is on the right and the top edge stays at the top. Align the back’s top-left corner with the drawing origin.</p>
+  <h3>Plot the outside back</h3><p>Choose <b>Card back</b> and add messages, a puzzle or small print. A puzzle uses the middle space. Choose <b>No puzzle</b> to restore the middle message. The puzzle and lettering use the Detail pen. Use <b>View solution</b> to save a separate answer sheet.</p>
+  <p>Turn the folded card over from left to right so the back faces up, the fold is on the right and the top edge stays at the top. Align the back’s top-left corner with the drawing origin.</p>
   <h3>Label an envelope</h3><p>Choose <b>Envelope</b> and enter a name, message or address. Set the closed envelope’s width and height, then choose <b>Export SVG</b>. Place the empty envelope address-side up with the flap closed beneath it. Align its top-left corner with the drawing origin. In SVG Plotter, use the envelope dimensions and <b>Keep original size and position</b>.</p>
   <h3>Set up SVG Plotter</h3><p>Export the chosen panel with <b>all pens</b>. In SVG Plotter choose a custom page matching the folded width and height, select <b>Keep original size and position</b> and leave rotation at 0°. Use the stroke colours for the pen passes.</p>
   <h3>Run a paper proof</h3><p>Try a piece of scrap paper cut to the folded dimensions first. Check the border and the registration of two colours. For separate SVGs, load each at the same settings and leave the card and origin in place when changing pens.</p>

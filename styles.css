@@ -44,6 +44,16 @@ dialog{border:1px solid #8b9c89;border-radius:8px;padding:0;width:min(435px,calc
 #left-scale-label{margin-inline-start:.4em}
 
 #back-controls label.check{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer}
+.back-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+#back-controls input[type=checkbox]{accent-color:var(--forest)}
+#restore-licence{justify-self:start}
+#restore-licence:disabled{display:none}
+#solution-dialog{width:min(590px,calc(100% - 24px))}
+#solution-dialog .dialog-head{position:sticky;top:0;background:var(--paper)}
+#solution-art svg{display:block;margin:auto;width:100%;height:auto;max-height:60dvh}
+#solution-dialog .export-all{margin:0}
+#solution-parsing p{font-size:14px;margin:12px 0 0}
+#solution-parsing strong{color:var(--forest)}
 
 /* Keep the artwork in view while browsing the longer two-column library. */
 @media (min-width:736px) and (min-height:650px){

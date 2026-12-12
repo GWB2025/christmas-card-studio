@@ -1,6 +1,7 @@
 import {fonts} from './fonts.mjs';
 import {DESIGNS as traditionalDesigns, border, rabbit} from './designs.mjs?v=20';
 import {CRACKERS} from './crackers.mjs?v=20';
+import {GRANDAD_LICENCE,PUZZLES} from './puzzle-book.mjs?v=21';
 import {PRINTS} from './prints.mjs';
 export const DESIGNS={...traditionalDesigns,...CRACKERS};
 export const RABBIT_JOKE='What did the rabbit say to the two snowmen?\nAre you going to finish those?';
@@ -22,17 +23,12 @@ export const LEFT_DESIGNS = {
   import:'Imported SVG', ticket:'Christmas train ticket', route:'Christmas route map',
   parcel:'Unwrapping parcel', drawing:'Child’s drawing keepsake'
 };
-export const GRANDAD_LICENCE=[
-  'Grandad’s Christmas Licence',
-  'This artwork is copyright Grandad.',
-  'To copy, scan or save it digitally, ask Grandad first.',
-  'A mince pie may speed up your application.'
-].join('\n');
+export {GRANDAD_LICENCE};
 export const DEFAULTS = {design:'baubles', leftDesign:'import', leftScale:100,
   ticketPassengers:'Mummy & Daddy', ticketInspector:'Archie', leftFont:'handwriting', drawingCaption:'Christmas 2026',
   routeStart:'Archie’s Workshop', routeMiddle:'Christmas Tree Halt', routeEnd:'Mummy & Daddy’s', cardWidth:148, cardHeight:146, width:0.45, border:true, style:'script', greeting:'Merry Christmas', subtitle:'AND A HAPPY NEW YEAR', colours:PALETTES.classic.colours, insideGreeting:'Wishing you a merry Christmas\nand a happy New Year.', personalNote:'', inkPrint:'none', noteFont:'script', noteSize:5, fontId:'', fontName:'',
   envelopeText:'',envelopeWidth:156,envelopeHeight:156,envelopeSize:4.5,envelopeFont:'sans',envelopeAlign:'left',
-  backTop:'',backMiddle:'',backBottom:'',backLicenceEnabled:true,backLicence:GRANDAD_LICENCE,
+  backTop:'',backMiddle:'',backBottom:'',backLicenceEnabled:true,backLicence:GRANDAD_LICENCE,backOwn:'',backPuzzle:'none',
   recipient:'',recipientFont:'handwriting',subtitleFont:'sans',insideGreetingFont:'sans',backFont:'sans'};
 export const ROLE_NAMES=['Trim','Foliage','Accent','Detail'];
 const numeric=(v,min,max,fallback)=>Number.isFinite(v) && v>=min && v<=max ? v : fallback;
@@ -68,7 +64,8 @@ export function sanitise(input={}) {
     envelopeWidth:numeric(data.envelopeWidth,50,400,DEFAULTS.envelopeWidth),
     envelopeHeight:numeric(data.envelopeHeight,50,400,DEFAULTS.envelopeHeight),
     envelopeSize:numeric(data.envelopeSize,2,12,DEFAULTS.envelopeSize),
-    ...back,backLicence:text('backLicence',500),
+    ...back,backLicence:text('backLicence',500),backOwn:text('backOwn',500),
+    backPuzzle:typeof data.backPuzzle==='string' && Object.hasOwn(PUZZLES,data.backPuzzle)?data.backPuzzle:'none',
     backLicenceEnabled:typeof data.backLicenceEnabled==='boolean'?data.backLicenceEnabled:!legacyBack,
     inkPrint:typeof data.inkPrint==='string' && Object.hasOwn(PRINTS,data.inkPrint)?data.inkPrint:DEFAULTS.inkPrint,
     noteFont:data.noteFont==='custom'?font(data.fontId,'custom'):font(data.noteFont,'script'), noteSize:numeric(data.noteSize,3,9,DEFAULTS.noteSize),

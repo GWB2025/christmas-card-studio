@@ -1,4 +1,6 @@
-import {sanitise, resolveFace, colourName, RABBIT_JOKE, RABBIT_CARD_JOKE, DOG_JOKE} from './studio.mjs?v=20';
+import {sanitise, resolveFace, colourName, RABBIT_JOKE, RABBIT_CARD_JOKE, DOG_JOKE} from './studio.mjs?v=21';
+import {PUZZLES} from './puzzle-book.mjs?v=21';
+import {puzzleArtwork,puzzleHeight,puzzleWidth} from './puzzle-ink.mjs?v=21';
 import {CRACKERS} from './crackers.mjs?v=20';
 import {PRINTS} from './prints.mjs';
 
@@ -97,16 +99,63 @@ export function createEnvelope(input,faces=null){
   card.scale=scale;
   return card;
 }
+// Reserve a clear strip between the top and foot of the card. If there is
+// a lot of text, let either end borrow unused space from the other end.
+function fitPuzzle(card,puzzle,groups,inset,gap,solved,colours){
+  const height=card.cardHeight-2*inset, width=card.cardWidth-2*inset;
+  const maxScale=Math.min(1,width/puzzleWidth);
+  const available=height-groups.length*gap;
+  const textBudget=available-Math.min(height*.67,puzzleHeight*maxScale);
+  const sizes=groups.map(g=>g.height*g.scale);
+  if(sizes.reduce((a,b)=>a+b,0)>textBudget){
+    groups.forEach((group,i)=>{
+      const other=sizes[1-i]??0;
+      const share=Math.max(textBudget/2,textBudget-other);
+      group.scale=Math.min(group.scale,share/group.height);
+    });
+  }
+  let top=inset,bottom=card.cardHeight-inset;
+  for(const group of groups){
+    const span=group.height*group.scale+gap;
+    if(group.anchor===0) top+=span;
+    else bottom-=span;
+  }
+  const scale=Math.min(maxScale,(bottom-top)/puzzleHeight);
+  const dx=(card.cardWidth-puzzleWidth*scale)/2,dy=(top+bottom-puzzleHeight*scale)/2;
+  const place=paths=>paths.map(path=>path.map(([x,y])=>[dx+x*scale,dy+y*scale]));
+  const ink=puzzleArtwork(puzzle,solved);
+  card.title='Card back · '+(solved?'Solution · ':'')+puzzle.title;
+  card.puzzleScale=scale;
+  card.puzzleBox={top:dy,bottom:dy+puzzleHeight*scale};
+  card.missing=ink.missing;
+  card.layers.push({colour:colours[3],name:colourName(colours[3]),paths:place(ink.paths)});
+  if(solved){
+    const colour=colours[2];
+    if(colour===colours[3]) card.layers[0].paths.push(...place(ink.marks));
+    else card.layers.push({colour,name:colourName(colour),paths:place(ink.marks)});
+  }
+}
+function backPanel(s){
+  return {panel:'back',design:s.design,cardWidth:s.cardWidth,cardHeight:s.cardHeight,width:s.width,layers:[],scale:1,missing:[],fontNeeded:false};
+}
+export function createAnswer(input){
+  const s=sanitise(input),puzzle=PUZZLES[s.backPuzzle];
+  if(!puzzle) return null;
+  const card=backPanel(s);
+  fitPuzzle(card,puzzle,[],12,4,true,s.colours);
+  return card;
+}
 export function createBack(input,faces=null){
   const s=sanitise(input), inset=12, gap=4;
   const height=s.cardHeight-2*inset, width=s.cardWidth-2*inset;
+  const puzzle=PUZZLES[s.backPuzzle],middle=puzzle?'':s.backMiddle;
   const licence=s.backLicenceEnabled?s.backLicence:'';
   const face=resolveFace(s.backFont,faces);
-  const fontNeeded=!face && [s.backTop,s.backMiddle,s.backBottom,licence].some(text=>text.trim());
-  const card={panel:'back',design:s.design,cardWidth:s.cardWidth,cardHeight:s.cardHeight,width:s.width,layers:[],scale:1,missing:[],fontNeeded};
-  if(!face) return card;
+  const card=backPanel(s);
+  card.fontNeeded=!face && [s.backTop,middle,s.backBottom,licence].some(text=>text.trim());
+  if(card.fontNeeded) return card;
   const groups=[],missing=new Set();
-  for(const [anchor,text] of [[0,s.backTop],[.5,s.backMiddle],[1,s.backBottom]]){
+  for(const [anchor,text] of [[0,s.backTop],[.5,middle],[1,s.backBottom]]){
     const blocks=[layoutBlock(text,face,3.6,true,width)];
     if(anchor===1 && licence.trim()) blocks.push(layoutBlock(licence,face,2.65,true,width));
     const parts=[];
@@ -122,8 +171,9 @@ export function createBack(input,faces=null){
     }
     if(parts.length) groups.push({anchor,parts,height:used,scale:Math.min(scale,height/Math.max(1,used))});
   }
-  // Shrink neighbouring blocks only when their ink would enter the 4 mm gap.
-  for(let i=1;i<groups.length;i++){
+  if(puzzle) fitPuzzle(card,puzzle,groups,inset,gap,false,s.colours);
+  // With a text-only back keep the three original anchors and 4 mm gaps.
+  for(let i=1;!puzzle && i<groups.length;i++){
     const a=groups[i-1],b=groups[i];
     const space=(b.anchor-a.anchor)*height-gap;
     const down=a.height*(1-a.anchor),up=b.height*b.anchor;
@@ -141,9 +191,10 @@ export function createBack(input,faces=null){
       paths.push(path.map(([x,y])=>[s.cardWidth/2+x*scale,y0+(offset+y)*scale]));
     card.scale=Math.min(card.scale,scale);
   }
-  card.missing=[...missing];
+  card.missing=[...new Set([...card.missing,...missing])];
   const colour=s.colours[3];
-  if(paths.length) card.layers.push({colour,name:colourName(colour),paths});
+  if(puzzle) card.layers[0].paths.push(...paths);
+  else if(paths.length) card.layers.push({colour,name:colourName(colour),paths});
   return card;
 }
 export function createInside(input,faces=null){
